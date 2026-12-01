@@ -1,0 +1,244 @@
+.hunt {
+  padding: 8px clamp(12px, 4vw, 16px) 24px;
+}
+
+.hunt-maps {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  padding: 4px 3px 6px;
+  margin: 0 -3px 6px;
+}
+
+.hunt-maps::-webkit-scrollbar { display: none; }
+
+.hunt-maps a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 580;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hunt-maps a:hover { background: var(--stone); }
+.hunt-maps a[aria-current="page"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.hunt-maps a.map-cleared::after {
+  content: "✓";
+  margin-inline-start: .4em;
+}
+
+.map-shell {
+  display: grid;
+  grid-template-areas: "toolbar" "map";
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.map-toolbar, .map-actions, .run-status { display: flex; align-items: center; }
+.map-toolbar {
+  grid-area: toolbar;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 4px;
+  row-gap: 2px;
+  margin-block-end: 6px;
+}
+
+.map-actions, .run-status { gap: 3px; }
+
+.map-toolbar button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.map-actions button:is(#minus, #plus) {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+
+.map-toolbar button:disabled {
+  opacity: .43;
+  cursor: default;
+}
+
+.run-status { margin-inline-start: auto; }
+#elapsed {
+  padding-inline: 2px;
+  color: var(--muted);
+  font-size: .86rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#hint-button { color: var(--accent); }
+
+.viewport {
+  grid-area: map;
+  position: relative;
+  isolation: isolate;
+  height: clamp(280px, calc(100dvh - 194px), 580px);
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--stone);
+  touch-action: none;
+  cursor: grab;
+}
+
+.viewport[aria-busy="true"] { cursor: progress; }
+.viewport.map-unavailable { cursor: default; }
+.viewport.dragging { cursor: grabbing; }
+.viewport:focus-visible { outline-offset: -3px; }
+.viewport:is([aria-busy="true"], .map-unavailable) .world { opacity: .35; }
+
+.world {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+.world img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+#map-load-status {
+  grid-area: map;
+  place-self: center;
+  z-index: 1;
+  padding-inline: 10px;
+  text-align: center;
+  pointer-events: none;
+}
+
+#map-load-status span {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .86rem;
+}
+
+.reticle {
+  display: none;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 15px;
+  aspect-ratio: 1;
+  border: 2px solid white;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 1px 2px var(--ink);
+  pointer-events: none;
+}
+
+.viewport:focus-visible .reticle { display: block; }
+
+.found-marker {
+  position: absolute;
+  border: 3px solid var(--stamp);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white;
+  pointer-events: none;
+}
+
+#best {
+  margin: 9px 2px 0;
+  color: var(--muted);
+  font-size: .81rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+#best:empty { display: none; }
+
+.hunt-photo-dialog {
+  box-sizing: border-box;
+  width: min(390px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+
+.hunt-photo-dialog h2 { margin: 0 0 8px; }
+.hunt-photo-dialog p { margin: 0 0 14px; color: var(--muted); }
+.hunt-photos { margin-block-end: 14px; }
+
+.hunt-photos img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: max(120px, calc(100dvh - 240px));
+  margin-inline: auto;
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.hunt-photos.paired {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.hunt-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.hunt-photo-dialog button, .hunt-continue, .hunt-exit { min-height: 44px; }
+
+.hunt-continue, .hunt-exit {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.hunt-continue {
+  flex: 0 0 100%;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.hunt-dialog-actions button, .hunt-exit { flex: 1 1 auto; }
+.hunt-exit[hidden] { display: none; }
+.hunt-continue:hover { filter: brightness(1.09); }
+.hunt-exit:hover { background: var(--stone); }

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>尋找 Wally｜浣熊生日樂園</title>
+  <link rel="stylesheet" href="../park-shell.css?v=stars">
+  <link rel="stylesheet" href="wally.css?v=motion">
+  <script defer src="../park-progress.js?v=editorial"></script>
+  <script defer src="map.js?v=editorial"></script>
+  <script defer src="qingtiangang.js?v=editorial"></script>
+  <script defer src="bangkok.js?v=editorial"></script>
+  <script defer src="chishang.js?v=editorial"></script>
+  <script defer src="day6.js?v=editorial"></script>
+  <script defer src="wally.js?v=motion"></script>
+</head>
+<body class="app">
+  <header class="game-header">
+    <a class="back-link" href="../?v=motion" aria-label="回首頁" title="回首頁">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1 class="game-title">尋找 Wally</h1>
+    <span id="hunt-progress" class="game-status" role="status" aria-live="polite" aria-label="已找到 0 張，共 5 張"><span id="hunt-count">0 / 5</span><svg id="hunt-complete" class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m5 12 4 4L19 6"/></svg></span>
+  </header>
+  <main id="main-content" class="hunt">
+    <nav class="hunt-maps" aria-label="選擇地圖">
+      <a id="map-shifen" href="?map=shifen&amp;v=motion">十分老街</a>
+      <a id="map-qingtiangang" href="?map=qingtiangang&amp;v=motion">擎天岡野餐</a>
+      <a id="map-bangkok" href="?map=bangkok&amp;v=motion">雨夜曼谷</a>
+      <a id="map-chishang" href="?map=chishang&amp;v=motion">池上伯朗大道</a>
+      <a id="map-day6" href="?map=day6&amp;v=motion">DAY6 林口演唱會</a>
+    </nav>
+    <div class="map-shell">
+      <div class="map-toolbar">
+        <div class="map-actions">
+          <button type="button" id="minus" aria-label="縮小地圖" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <button type="button" id="plus" aria-label="放大地圖" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>
+          </button>
+          <button type="button" id="fit" aria-label="顯示整張地圖" disabled>全圖</button>
+          <button type="button" id="retry" disabled>重找</button>
+        </div>
+        <div class="run-status">
+          <time id="elapsed" aria-label="本局用時">0:00</time>
+          <button id="hint-button" type="button" aria-haspopup="dialog" aria-controls="hint" hidden>提示</button>
+        </div>
+      </div>
+      <div id="viewport" class="viewport" tabindex="0" aria-label="十分老街地圖" aria-describedby="hunt-description map-instructions" aria-busy="true">
+        <div id="world" class="world"></div>
+        <span class="reticle" aria-hidden="true"></span>
+      </div>
+      <div id="map-load-status" role="status"><span>地圖載入中…</span></div>
+    </div>
+    <p id="hunt-description" class="sr-only">找到浣熊和黑貓。</p>
+    <p id="map-instructions" class="sr-only">拖曳或用方向鍵移動，使用加號和減號縮放，點選角色或按 Enter 確認中央位置。</p>
+    <p id="feedback" class="sr-only" aria-live="polite"></p>
+    <p id="best"></p>
+  </main>
+  <dialog id="hint" class="hunt-photo-dialog" aria-labelledby="hint-title">
+    <h2 id="hint-title">原始照片</h2>
+    <div class="hunt-photos"></div>
+    <button id="close-hint" type="button" autofocus>回到地圖</button>
+  </dialog>
+  <dialog id="found" class="hunt-photo-dialog" aria-labelledby="found-title">
+    <h2 id="found-title">找到你們了！</h2>
+    <p id="found-message"></p>
+    <div class="hunt-photos"></div>
+    <div class="hunt-dialog-actions">
+      <a id="next-map" class="hunt-continue" href="../?v=motion">回首頁</a>
+      <button id="keep-looking" type="button" autofocus>回到地圖</button>
+      <a id="hunt-home" class="hunt-exit" href="../?v=motion" hidden>回首頁</a>
+    </div>
+  </dialog>
+</body>
+</html>

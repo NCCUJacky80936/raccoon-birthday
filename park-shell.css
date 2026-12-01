@@ -1,0 +1,112 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&display=swap');
+
+:root {
+  color-scheme: light;
+  --paper: #f6f5f0;
+  --surface: #fff;
+  --stone: #efece6;
+  --ink: #1f2120;
+  --muted: #767874;
+  --accent: #3a4f46;
+  --stamp: #a65442;
+  --line: rgba(31, 33, 32, .08);
+  --shadow: 0 4px 20px rgba(31, 33, 32, .04);
+  --sans: "Noto Sans TC", "Source Han Sans TC", "PingFang TC", system-ui, sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  background: #eae8e1;
+  color: var(--ink);
+  font-family: var(--sans);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body.app { max-inline-size: 430px; min-block-size: 100dvh; margin: 0 auto; background: var(--paper); color: var(--ink); }
+body.app main { min-inline-size: 0; }
+h1, h2, p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: var(--ink); border: 1px solid var(--line); background: var(--surface); min-block-size: 44px; padding: 6px 12px; border-radius: 11px; cursor: pointer; touch-action: manipulation; }
+button:disabled { opacity: .48; cursor: default; }
+:is(button, .back-link, .park-exit, .hunt-continue, .hunt-exit, .hunt-maps a, .game-card, .album summary) {
+  transition: transform 230ms cubic-bezier(.22, 1.28, .36, 1), background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+:is(button:not(:disabled), .back-link, .park-exit, .hunt-continue, .hunt-exit, .hunt-maps a, .game-card, .album summary):active {
+  transform: scale(var(--press-scale, .97));
+  transition-duration: 85ms;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.skip-link { position: fixed; inset-block-start: 4px; inset-inline-start: 8px; z-index: 20; padding: 10px; background: var(--surface); transform: translateY(calc(-100% - 8px)); }
+.skip-link:focus { transform: none; }
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.game-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 54px;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 63px;
+  padding: 8px 14px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.back-link {
+  inline-size: 44px;
+  block-size: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  text-decoration: none;
+}
+.back-link:hover { background: var(--stone); }
+.back-link .ui-icon, .back-link svg { transition: transform 190ms var(--ease); }
+@media (hover: hover) {
+  .back-link:hover svg { transform: translateX(-2px); }
+}
+.game-title { min-inline-size: 0; font: 600 clamp(.98rem, 4vw, 1.24rem)/1.25 var(--sans); text-align: center; text-wrap: balance; }
+.game-status { display: grid; place-items: center; justify-self: end; min-inline-size: 43px; min-block-size: 30px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--accent); padding-inline: 5px; font-size: .73rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.game-status.is-complete { border-color: #a6544250; color: var(--stamp); }
+.ui-icon { inline-size: 20px; block-size: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+dialog { width: min(394px, calc(100% - 28px)); max-height: calc(100dvh - 24px); padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(31,33,32,.32); }
+dialog { --dialog-offset: 10px; --dialog-scale: .985; --dialog-in: 255ms; --dialog-out: 160ms; }
+dialog[open] { animation: park-dialog-enter var(--dialog-in) var(--ease) both; }
+@keyframes park-dialog-enter {
+  from { opacity: 0; transform: translateY(var(--dialog-offset)) scale(var(--dialog-scale)); }
+  to { opacity: 1; transform: none; }
+}
+@supports (transition-behavior: allow-discrete) and (overlay: auto) {
+  dialog {
+    opacity: 0;
+    transform: translateY(var(--dialog-offset)) scale(var(--dialog-scale));
+    transition: opacity var(--dialog-out) var(--ease), transform var(--dialog-out) var(--ease),
+      overlay var(--dialog-out) allow-discrete, display var(--dialog-out) allow-discrete;
+  }
+  dialog[open] { opacity: 1; transform: none; animation: none; transition-duration: var(--dialog-in); }
+  dialog::backdrop {
+    background-color: transparent;
+    transition: background-color 175ms var(--ease), overlay 175ms allow-discrete, display 175ms allow-discrete;
+  }
+  dialog[open]::backdrop { background-color: rgba(31,33,32,.32); }
+  dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
+  @starting-style {
+    dialog[open] { opacity: 0; transform: translateY(var(--dialog-offset)) scale(var(--dialog-scale)); }
+    dialog[open]::backdrop { background-color: transparent; }
+  }
+}
+dialog h2 { font: 600 1.4rem/1.35 var(--sans); }
+dialog p { color: var(--muted); line-height: 1.5; }
+.primary, dialog .primary { background: var(--accent); color: var(--surface); border-color: transparent; }
+.park-exit { min-height: 44px; display: inline-flex; align-items: center; padding-inline: 8px; text-underline-offset: .24em; font-size: .87rem; }
+#main-content, main :is(button, a, [tabindex]) { scroll-margin-block: 70px 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  body.app { animation: park-page-in 210ms var(--ease); }
+}
+@keyframes park-page-in { from { opacity: .56; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, dialog::backdrop { animation-duration: .001ms !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
+  :is(button, .back-link, .park-exit, .hunt-continue, .hunt-exit, .hunt-maps a, .game-card, .album summary):active,
+  .back-link:hover svg { transform: none !important; }
+}

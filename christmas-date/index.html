@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="description" content="滑過聖誕市集的 30 個路口，帶著禮物去找黑貓。">
+  <title>黑貓與浣熊的聖誕約會｜浣熊生日樂園</title>
+  <link rel="stylesheet" href="../park-shell.css?v=stars">
+  <link rel="stylesheet" href="style.css?v=motion">
+  <script defer src="../park-progress.js?v=stars"></script>
+  <script defer src="rules.js?v=lantern-street"></script>
+  <script defer src="levels.js?v=30-levels"></script>
+  <script defer src="game.js?v=stars"></script>
+</head>
+<body class="app">
+  <a class="skip-link" href="#main-content">跳到主要內容</a>
+  <header class="game-header">
+    <a class="back-link" href="../?v=stars" aria-label="回首頁" title="回首頁">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"></path></svg>
+    </a>
+    <h1 class="game-title">黑貓與浣熊的聖誕約會</h1>
+    <span class="game-status" id="date-status">
+      <span class="sr-only" id="date-announcement">生日進度 0 / 10 關</span>
+      <span id="date-goal" aria-hidden="true">0 / 10</span>
+      <svg id="date-complete" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m5 12 4 4 10-10"></path></svg>
+    </span>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="play" aria-labelledby="stage-title">
+      <div class="stage-bar">
+        <span class="level-number"><span class="sr-only">第 </span><span id="level-number">1</span><span class="sr-only"> 關</span></span>
+        <h2 id="stage-title">松枝入口</h2>
+        <span class="move-count">
+          <span class="sr-only">目前 </span><strong id="step-count">0</strong>
+          <span aria-hidden="true">/</span><span class="sr-only">，最少 </span>
+          <span id="minimum-moves">3</span> 步
+        </span>
+        <button type="button" class="choose-level" id="choose-level" aria-haspopup="dialog" aria-controls="route" disabled>選關</button>
+      </div>
+
+      <div class="board-shell">
+        <div class="exit-strip" aria-hidden="true"><span id="exit-marker">出口</span></div>
+        <div id="board" class="board" role="group" tabindex="0" aria-label="聖誕市集棋盤" aria-describedby="controls-guide board-position">
+          <div class="tiles" id="tiles" aria-hidden="true"></div>
+          <div class="pieces" id="pieces" aria-hidden="true"></div>
+        </div>
+      </div>
+      <p id="controls-guide" class="sr-only">滑動棋盤或用方向鍵移動浣熊。</p>
+      <p id="board-position" class="sr-only"></p>
+
+      <section class="control-panel" aria-label="操作與滑行狀態">
+        <div class="controls">
+          <div class="directions" role="group" aria-label="滑行方向">
+            <button type="button" data-direction="left" aria-label="向左滑" aria-keyshortcuts="ArrowLeft"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+            <button type="button" data-direction="up" aria-label="向上滑" aria-keyshortcuts="ArrowUp"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+            <button type="button" data-direction="down" aria-label="向下滑" aria-keyshortcuts="ArrowDown"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button>
+            <button type="button" data-direction="right" aria-label="向右滑" aria-keyshortcuts="ArrowRight"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </div>
+          <div class="tools">
+            <button type="button" id="undo" aria-keyshortcuts="Z" disabled>復原</button>
+            <button type="button" id="reset" aria-label="重玩本關">重玩</button>
+          </div>
+        </div>
+        <div class="feedback-row">
+          <p id="feedback" aria-live="polite"></p>
+          <button type="button" class="primary" id="advance" hidden>下一關</button>
+        </div>
+      </section>
+
+      <section class="obstacles" aria-label="本關機關">
+        <ul id="legend"></ul>
+      </section>
+    </section>
+  </main>
+
+  <dialog class="route-sheet" id="route" aria-labelledby="route-title">
+    <div class="sheet-header">
+      <div>
+        <h2 id="route-title">選擇關卡</h2>
+        <p id="progress">通過 0 / 30 關</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="sheet-close" aria-label="關閉選關">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
+      </form>
+    </div>
+    <div class="level-ranges" id="level-ranges" role="group" aria-label="關卡範圍"></div>
+    <ol class="level-picker" id="level-picker" aria-label="選擇關卡"></ol>
+    <p class="stamp" id="stamp" hidden>已取得生日印章</p>
+  </dialog>
+
+  <dialog class="result-dialog" id="arrived" aria-labelledby="result-title" aria-describedby="result-message">
+    <div class="reunion-art" aria-hidden="true">
+      <span class="sprite sprite--raccoon"></span>
+      <span class="sprite sprite--cat"></span>
+    </div>
+    <h2 id="result-title"></h2>
+    <p id="result-message"></p>
+    <p class="result-stamp" id="result-stamp" hidden>取得最後一枚生日印章</p>
+    <div class="result-actions">
+      <button type="button" id="retry">再玩本關</button>
+      <button type="button" class="primary" id="continue" autofocus>下一關</button>
+      <a class="park-exit" href="../?v=stars">回首頁</a>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F5F0">
+  <title>浣熊合成機｜生日集章</title>
+  <link rel="stylesheet" href="../park-shell.css?v=stars">
+  <link rel="stylesheet" href="../style.css?v=motion">
+  <script defer src="../park-progress.js?v=stars"></script>
+  <script defer src="../pieces.js"></script>
+  <script defer src="../physics.js"></script>
+  <script defer src="../game.js?v=stars"></script>
+</head>
+<body class="app">
+  <a class="skip-link" href="#main-content">跳到主要內容</a>
+  <header class="game-header">
+    <a class="back-link" href="../?v=stars" aria-label="回首頁" title="回首頁"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+    <h1 class="game-title">浣熊合成機</h1>
+    <div class="game-status" id="ticket" aria-live="polite" aria-label="目標第 8 級"><span id="goal">Lv.8</span><svg id="merge-complete" class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m5 12 4 4L19 6"/></svg></div>
+  </header>
+  <main class="merge-main" id="main-content" tabindex="-1">
+    <section class="cabinet" aria-label="合成遊戲">
+      <dl class="scoreboard">
+        <div><dt>分數</dt><dd id="score">0</dd></div>
+        <div><dt>最高</dt><dd id="best">0</dd></div>
+        <div class="next"><dt>下一張</dt><dd><img id="next" alt="" width="34" height="34"></dd></div>
+      </dl>
+      <div class="stage">
+        <canvas id="board" width="424" height="590" tabindex="0" aria-label="遊戲棋盤。使用左右方向鍵瞄準，按空白鍵投放。"></canvas>
+      </div>
+      <p class="sr-only" id="feedback" aria-live="polite"></p>
+      <div class="merge-tools" aria-label="本局操作">
+        <button id="sound" type="button" aria-label="音效" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="sound-on" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" hidden/><path id="sound-off" d="m16 10 5 5m0-5-5 5"/></svg>
+        </button>
+        <button id="restart" type="button">重來</button>
+      </div>
+    </section>
+    <details class="album" id="album">
+      <summary>合成圖鑑 <span id="album-count">0 / 10</span></summary>
+      <ol id="levels"></ol>
+    </details>
+  </main>
+  <dialog id="result" aria-labelledby="result-title">
+    <h2 id="result-title">本局結束</h2>
+    <p id="result-text"></p>
+    <div class="dialog-actions">
+      <button id="again" class="primary" type="button" autofocus>再玩一局</button>
+      <a class="park-exit" href="../?v=stars">回首頁</a>
+    </div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">重開這一局？</h2>
+    <div class="dialog-actions">
+      <button id="cancel" type="button" autofocus>繼續玩</button>
+      <button id="reset" class="primary" type="button">重來</button>
+    </div>
+  </dialog>
+</body>
+</html>

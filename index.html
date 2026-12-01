@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F5F0">
+  <title>浣熊學弟｜生日集章</title>
+  <link rel="stylesheet" href="park-shell.css?v=stars">
+  <link rel="stylesheet" href="park.css?v=bonus">
+  <script defer src="park-progress.js?v=stars"></script>
+  <script defer src="park.js?v=bonus"></script>
+</head>
+<body class="app">
+  <main class="park">
+    <header class="birthday-heading">
+      <time datetime="12-17">12.17</time>
+      <h1><span lang="en">Happy Birthday,</span><br>浣熊學弟</h1>
+    </header>
+
+    <section class="stamp-card" aria-labelledby="stamp-title">
+      <div class="stamp-main" id="stamp-main">
+        <div class="stamp-heading">
+          <h2 id="stamp-title">集章卡</h2>
+          <span id="stamp-count" aria-live="polite">0 / 3</span>
+        </div>
+        <ol class="stamp-slots" aria-label="三枚通關印章">
+          <li id="seal-merge" title="合出第 8 級造型"><span class="seal-number">01</span><svg class="seal-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><circle cx="36" cy="36" r="27"/><text x="36" y="40">CLEAR</text></svg></li>
+          <li id="seal-wally" title="通過全部 5 張地圖"><span class="seal-number">02</span><svg class="seal-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><circle cx="36" cy="36" r="27"/><text x="36" y="40">CLEAR</text></svg></li>
+          <li id="seal-date" title="通過第 1–10 關"><span class="seal-number">03</span><svg class="seal-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><circle cx="36" cy="36" r="27"/><text x="36" y="40">CLEAR</text></svg></li>
+        </ol>
+        <button class="primary stamp-open" type="button" id="reveal-gift" aria-haspopup="dialog" aria-controls="gift-dialog" hidden>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13m0-13C6 7 6 3.5 8.6 3.5 10 3.5 12 7 12 7Zm0 0c6 0 6-3.5 3.4-3.5C14 3.5 12 7 12 7Z"/></svg>
+          開啟生日禮物
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <ul class="bonus-stars" aria-label="全收集星星">
+        <li id="star-merge" title="解鎖全部 10 個造型">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.9 5.9 6.5 1-4.7 4.5 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.5 6.5-1z"/></svg>
+          <span>合成機全收集</span><span class="sr-only" id="star-merge-status">尚未獲得星星</span>
+        </li>
+        <li id="star-date" title="通過全部 30 關">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.9 5.9 6.5 1-4.7 4.5 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.5 6.5-1z"/></svg>
+          <span>聖誕約會全破</span><span class="sr-only" id="star-date-status">尚未獲得星星</span>
+        </li>
+      </ul>
+      <button class="stamp-open bonus-open" type="button" id="reveal-bonus" aria-haspopup="dialog" aria-controls="bonus-dialog" hidden>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v3a2.5 2.5 0 0 0 0 5v3H4v-3a2.5 2.5 0 0 0 0-5zM15 7v2m0 2v2m0 2v2"/></svg>
+        領取加碼兌換券
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+      </button>
+    </section>
+
+    <nav class="games" aria-label="小遊戲">
+      <a class="game-card" id="merge-card" href="merge/?v=stars" aria-labelledby="merge-title" aria-describedby="merge-goal merge-status merge-bonus">
+        <div class="game-body">
+          <span class="game-number" aria-hidden="true">01</span>
+          <h2 id="merge-title">浣熊合成機</h2>
+          <div class="game-details">
+            <div class="game-meta"><span id="merge-goal">目標 Lv.8</span><span class="game-state" id="merge-status"><span class="sr-only">未完成</span></span></div>
+            <p class="game-bonus" id="merge-bonus">還差 9 個造型</p>
+          </div>
+        </div>
+        <div class="preview preview-mystery" aria-hidden="true"><span class="mystery-silhouette"></span><span class="mystery-question">?</span></div>
+      </a>
+      <a class="game-card" id="wally-card" href="wally/?v=motion" aria-labelledby="wally-title" aria-describedby="wally-goal wally-status">
+        <div class="game-body">
+          <span class="game-number" aria-hidden="true">02</span>
+          <h2 id="wally-title">尋找 Wally</h2>
+          <div class="game-meta"><span id="wally-goal">0 / 5</span><span class="game-state" id="wally-status"><span class="sr-only">未完成</span></span></div>
+        </div>
+        <div class="preview"><img src="wally/map/shifen-detail/tile-19.webp" alt="" width="640" height="640"></div>
+      </a>
+      <a class="game-card" id="date-card" href="christmas-date/?v=stars" aria-labelledby="date-title" aria-describedby="date-goal date-status date-bonus">
+        <div class="game-body">
+          <span class="game-number" aria-hidden="true">03</span>
+          <h2 id="date-title">黑貓與浣熊的<br>聖誕約會</h2>
+          <div class="game-details">
+            <div class="game-meta"><span id="date-goal">0 / 10</span><span class="game-state" id="date-status"><span class="sr-only">未完成</span></span></div>
+            <p class="game-bonus" id="date-bonus">還差 30 關</p>
+          </div>
+        </div>
+        <div class="preview preview-date" aria-hidden="true"><span></span><span></span></div>
+      </a>
+    </nav>
+  </main>
+
+  <dialog id="gift-dialog" class="gift-dialog" aria-labelledby="gift-name"></dialog>
+  <template id="gift-ticket">
+    <div class="ticket-art">
+      <svg class="product-line" viewBox="0 0 150 114" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="33" y="8" width="84" height="96" rx="12"/><path d="M34 54h82M41 14h68M46 104v3m58-3v3"/><circle cx="75" cy="34" r="9"/><rect x="45" y="61" width="60" height="30" rx="5"/><rect x="71" y="54" width="8" height="37" rx="3"/></svg>
+      <a class="product-photo" href="https://www.mi.com/tw/product/mijia-smart-steam-air-fryer-7l/" target="_blank" rel="noopener noreferrer" aria-label="在新分頁查看小米官方商品">
+        <img id="gift-photo" width="120" height="100" alt="米家智慧蒸汽氣炸鍋 7L 商品照片">
+      </a>
+    </div>
+    <div class="ticket-copy">
+      <span class="ticket-number">NO. 001</span>
+      <h2 id="gift-name">小米蒸汽氣炸鍋</h2>
+      <p>祝寶寶生日快樂，未來在學校可以過得順順利利開開心心！</p>
+      <p class="pickup">禮物在遠哥那邊，再聯絡他領取吧。</p>
+      <a class="product-link" href="https://www.mi.com/tw/product/mijia-smart-steam-air-fryer-7l/" target="_blank" rel="noopener noreferrer">小米官方商品頁<span class="sr-only">（新分頁）</span></a>
+      <form method="dialog"><button class="primary" autofocus>收下禮物</button></form>
+    </div>
+  </template>
+  <dialog id="bonus-dialog" class="gift-dialog meal-ticket" aria-labelledby="bonus-name">
+    <div class="ticket-art">
+      <svg class="meal-line" viewBox="0 0 120 90" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="60" cy="45" r="24"/><circle cx="60" cy="45" r="17"/>
+        <path d="M15 23v12a6 6 0 0 0 12 0V23m-6 0v44m77-44c-6 6-9 13-9 22h9m0-22v44"/>
+      </svg>
+    </div>
+    <div class="ticket-copy">
+      <span class="ticket-number">加碼</span>
+      <h2 id="bonus-name">德國免費一餐兌換券</h2>
+      <p>在德國，這餐我請。</p>
+      <form method="dialog"><button class="primary" autofocus>收下兌換券</button></form>
+    </div>
+  </dialog>
+</body>
+</html>
