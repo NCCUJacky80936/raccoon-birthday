@@ -301,7 +301,7 @@
   font-size: .79rem;
   line-height: 1.3;
 }
-.feedback-row p { max-height: 100%; margin: 0; overflow: auto; color: var(--accent); }
+.feedback-row p { margin: 0; color: var(--accent); }
 .feedback-row #advance { min-height: 32px; padding: 1px 9px; font-size: .77rem; white-space: nowrap; }
 
 .obstacles { position: relative; }
@@ -353,8 +353,6 @@
   margin: 0 auto;
   padding: 18px 18px max(20px, env(safe-area-inset-bottom));
   border-radius: 18px 18px 0 0;
-  overflow: auto;
-  overscroll-behavior: contain;
 }
 .sheet-header {
   display: flex;
@@ -434,6 +432,62 @@
 .result-dialog #result-message { margin: 6px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
 .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 15px; }
 .result-actions button { min-height: 44px; font-size: .84rem; }
+
+@media (max-width: 640px), (max-width: 1024px) and (max-height: 540px) and (orientation: landscape) {
+  .app #main-content {
+    container-type: size;
+    padding-block: 8px;
+  }
+  .play {
+    --stage-height: 40px;
+    --control-height: 83px;
+    --legend-height: 70px;
+    --play-gap: 6px;
+    --board-frame-height: 32px;
+    --board-frame-width: 14px;
+    /* Keep the same board size on levels with one or two rows of mechanics. */
+    --board-budget: calc(100cqh - var(--board-frame-height) - var(--stage-height) - var(--control-height) - var(--legend-height) - 3 * var(--play-gap));
+    display: grid;
+    grid-template:
+      "stage" var(--stage-height)
+      "board" auto
+      "controls" var(--control-height)
+      "legend" var(--legend-height) / minmax(0, 1fr);
+    gap: var(--play-gap);
+    align-items: start;
+  }
+  .stage-bar { grid-area: stage; margin: 0; }
+  .board-shell {
+    grid-area: board;
+    width: min(100%, calc(max(0px, var(--board-budget)) * 7 / 8 + var(--board-frame-width)));
+  }
+  .control-panel { grid-area: controls; margin: 0; }
+  .obstacles { grid-area: legend; }
+  .tools button { white-space: nowrap; }
+}
+
+@media (max-width: 1024px) and (max-height: 540px) and (orientation: landscape) {
+  .play {
+    --board-budget: calc(100cqh - var(--board-frame-height));
+    --landscape-board-width: min(45cqw, calc(max(0px, var(--board-budget)) * 7 / 8 + var(--board-frame-width)));
+    grid-template:
+      "board stage" var(--stage-height)
+      "board controls" var(--control-height)
+      "board legend" minmax(var(--legend-height), 1fr) / var(--landscape-board-width) minmax(0, 1fr);
+    gap: var(--play-gap) 12px;
+    block-size: 100%;
+  }
+  .board-shell { width: 100%; }
+  .app .route-sheet {
+    max-height: calc(100dvh - 8px);
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  }
+  .level-ranges { margin-top: 8px; }
+  .app .result-dialog { padding: 12px 16px; }
+  .reunion-art { margin-bottom: 10px; }
+  .reunion-art .sprite { width: min(36%, 70px); }
+  .result-actions { margin-top: 10px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .tile--snow .sprite { transition: none; }

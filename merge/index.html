@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F6F5F0">
   <title>浣熊合成機｜生日集章</title>
-  <link rel="stylesheet" href="../park-shell.css?v=stars">
-  <link rel="stylesheet" href="../style.css?v=motion">
+  <link rel="stylesheet" href="../park-shell.css?v=screen">
+  <link rel="stylesheet" href="../style.css?v=screen">
   <script defer src="../park-progress.js?v=stars"></script>
   <script defer src="../pieces.js"></script>
   <script defer src="../physics.js?v=2"></script>
@@ -26,8 +26,10 @@
         <div><dt>最高</dt><dd id="best">0</dd></div>
         <div class="next"><dt>下一張</dt><dd><img id="next" alt="" width="34" height="34"></dd></div>
       </dl>
-      <div class="stage">
-        <canvas id="board" width="424" height="590" tabindex="0" aria-label="遊戲棋盤。使用左右方向鍵瞄準，按空白鍵投放。"></canvas>
+      <div class="stage-slot">
+        <div class="stage">
+          <canvas id="board" width="424" height="590" tabindex="0" aria-label="遊戲棋盤。使用左右方向鍵瞄準，按空白鍵投放。"></canvas>
+        </div>
       </div>
       <p class="sr-only" id="feedback" aria-live="polite"></p>
       <div class="merge-tools" aria-label="本局操作">
@@ -37,7 +39,7 @@
         <button id="restart" type="button">重來</button>
       </div>
     </section>
-    <details class="album" id="album">
+    <details class="album" id="album" open>
       <summary>合成圖鑑 <span id="album-count">0 / 10</span></summary>
       <ol id="levels"></ol>
     </details>

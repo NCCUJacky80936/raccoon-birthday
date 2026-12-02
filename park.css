@@ -69,8 +69,9 @@
 .product-photo { display: grid; place-items: center; width: 120px; min-height: 100px; border-radius: 10px; overflow: hidden; }
 .product-photo img { width: 100%; height: 100px; object-fit: contain; }
 .ticket-copy { position: relative; padding: 20px; border-top: 1px dashed #1f212052; }
-.ticket-copy::before, .ticket-copy::after { content: ""; position: absolute; width: 16px; height: 16px; top: -8px; border-radius: 50%; background: #b7b6ac; }
-.ticket-copy::before { left: -8px; } .ticket-copy::after { right: -8px; }
+.ticket-copy::before, .ticket-copy::after { content: ""; position: absolute; width: 8px; height: 16px; top: -8px; background: #b7b6ac; }
+.ticket-copy::before { left: 0; border-radius: 0 8px 8px 0; }
+.ticket-copy::after { right: 0; border-radius: 8px 0 0 8px; }
 .ticket-number { display: block; text-align: right; color: var(--stamp); font: 500 .74rem var(--sans); }
 .ticket-copy h2 { margin: 8px 0 5px; font-size: 1.57rem; }
 .ticket-copy p { margin: 7px 0; color: #565a56; font-size: .88rem; }
@@ -78,3 +79,68 @@
 .ticket-copy .primary { width: 100%; border-radius: 999px; }
 .meal-ticket form { margin-top: 15px; }
 @media (max-width: 350px) { .park { padding-inline: 13px; } .stamp-card { padding-inline: 12px; } }
+
+@media (max-width: 640px), (max-width: 1024px) and (max-height: 540px) and (orientation: landscape) {
+  .park {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: clamp(6px, 1.4dvh, 12px);
+    padding: clamp(7px, 1.8dvh, 17px) clamp(10px, 4vw, 18px);
+  }
+  .birthday-heading { margin: 0; gap: clamp(5px, 1.4dvh, 12px); }
+  .birthday-heading h1 { font-size: clamp(1.7rem, min(9vw, 5dvh), 2.45rem); }
+  .stamp-card { margin: 0; padding: clamp(7px, 1.6dvh, 13px) 13px; }
+  .stamp-heading h2 { font-size: .96rem; }
+  #stamp-count { font-size: 1.22rem; }
+  .stamp-slots { margin-top: clamp(5px, 1dvh, 9px); }
+  .stamp-slots li { width: clamp(30px, 6.7dvh, 57px); }
+  .seal-number { font-size: clamp(.85rem, 2.4dvh, 1.12rem); }
+  .bonus-stars { padding-top: clamp(4px, .9dvh, 8px); margin-top: clamp(5px, 1dvh, 9px); }
+  .bonus-stars .ui-icon { flex-basis: 16px; width: 16px; height: 16px; }
+  .stamp-open { margin-top: clamp(5px, 1dvh, 9px); padding-block: 5px; }
+  .games { grid-template-rows: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 1dvh, 9px); max-block-size: 476px; }
+  .game-card { grid-template-columns: minmax(0, 1fr) clamp(70px, 37%, 143px); min-height: 0; min-width: 0; padding: clamp(4px, .9dvh, 8px); }
+  .game-body { gap: clamp(2px, .6dvh, 4px); padding-block: 3px; }
+  .game-body h2 { font-size: clamp(.94rem, min(4.5vw, 2.6dvh), 1.22rem); line-height: 1.18; }
+  .mystery-question { font-size: clamp(1.65rem, 6dvh, 3.2rem); padding-top: .13em; }
+  .ticket-art { min-height: 0; padding: clamp(8px, 1.8dvh, 15px); }
+  .product-line, .meal-line { width: clamp(74px, 15dvh, 126px); }
+  .product-photo { width: clamp(74px, 14dvh, 120px); min-height: 0; }
+  .product-photo img { height: clamp(68px, 13dvh, 100px); }
+  .ticket-copy { padding: clamp(11px, 2.4dvh, 20px); }
+  .ticket-copy h2 { font-size: clamp(1.25rem, 3.3dvh, 1.57rem); }
+}
+
+@media (max-width: 640px) and (max-height: 610px), (max-width: 1024px) and (max-height: 540px) and (orientation: landscape) {
+  .birthday-heading h1 { font-size: clamp(1.2rem, 6.35vw, 1.55rem); }
+  .birthday-heading h1 br { display: none; }
+  .birthday-heading h1 span { margin-inline-end: .3em; font-size: 1em; }
+}
+
+@media (max-width: 640px) and (max-height: 730px), (max-width: 1024px) and (max-height: 540px) and (orientation: landscape) {
+  .game-card { grid-template-columns: minmax(0, 1fr) clamp(58px, 30%, 118px); }
+  .game-body { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: center; padding: 2px 0 2px 4px; column-gap: 5px; }
+  .game-body > :is(.game-details, .game-meta) { grid-column: 1 / -1; }
+  .game-body h2 { font-size: .94rem; }
+  #date-title br { display: none; }
+  .game-number { font-size: .66rem; }
+  .game-details { gap: 1px; }
+  .game-meta, .game-bonus { font-size: .68rem; line-height: 1.2; }
+}
+
+@media (max-width: 1024px) and (max-height: 540px) and (orientation: landscape) {
+  .park { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .birthday-heading { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 11px; }
+  .birthday-heading time::after { display: none; }
+  .stamp-card { align-self: start; }
+  .stamp-open { font-size: .8rem; }
+  .game-card { grid-template-columns: minmax(0, 1fr) clamp(60px, 32%, 112px); }
+  .gift-dialog { width: min(590px, calc(100% - 24px)); grid-template-columns: minmax(118px, .85fr) minmax(0, 1.55fr); }
+  .gift-dialog[open] { display: grid; }
+  .ticket-copy { border-top: 0; border-inline-start: 1px dashed #1f212052; }
+  .ticket-copy::before, .ticket-copy::after { left: -8px; right: auto; width: 16px; height: 8px; }
+  .ticket-copy::before { top: 0; border-radius: 0 0 8px 8px; }
+  .ticket-copy::after { top: auto; bottom: 0; border-radius: 8px 8px 0 0; }
+  .ticket-copy h2 { margin-top: 4px; }
+  .ticket-copy p { margin-block: 5px; }
+}

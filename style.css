@@ -20,3 +20,56 @@ canvas:focus-visible { outline-offset: -4px; }
 .album li.seen { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
 .album img, .album .masked { display: grid; place-items: center; height: 35px; width: 100%; object-fit: contain; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+
+@media (max-width: 640px), (max-width: 1024px) and (max-height: 540px) and (orientation: landscape) {
+  .merge-main {
+    min-block-size: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 5px;
+    padding: 6px 10px;
+  }
+  .cabinet {
+    min-block-size: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .scoreboard { gap: 5px; margin-block-end: 5px; }
+  .scoreboard div { min-height: 42px; padding-block: 3px; }
+  .stage-slot { display: grid; place-items: center; container-type: size; min-block-size: 0; min-inline-size: 0; }
+  .stage { inline-size: min(100%, calc((100cqh - 2px) * .718644 + 2px)); margin: 0; }
+  .merge-tools { margin: 5px 0 0; }
+  .album { min-block-size: 0; padding: 0 4px; }
+  .album summary { min-height: 32px; padding: 6px 0; }
+  .album ol { gap: 4px; }
+  .album li { min-block-size: 32px; padding: 2px; font-size: .68rem; line-height: 1.1; }
+  .album img, .album .masked { height: clamp(18px, 3.2dvh, 27px); }
+}
+
+@media (max-width: 1024px) and (max-height: 540px) and (orientation: landscape) {
+  .merge-main {
+    min-block-size: 0;
+    display: grid;
+    grid-template-columns: minmax(180px, 42%) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 5px 10px;
+  }
+  .cabinet { display: contents; }
+  .scoreboard { grid-column: 2; grid-row: 1; gap: 5px; margin: 0; }
+  .scoreboard div { min-height: 42px; padding-block: 3px; }
+  .stage-slot { grid-column: 1; grid-row: 1 / -1; }
+  .merge-tools { grid-column: 2; grid-row: 2; margin: 0; }
+  .album {
+    grid-column: 2;
+    grid-row: 3;
+    min-block-size: 0;
+    padding: 0 4px;
+  }
+  .album summary { min-height: 30px; padding: 5px 0; }
+  .album ol { gap: 3px; }
+  .album li { min-block-size: 27px; padding: 1px 2px; font-size: .65rem; line-height: 1; }
+  .album img, .album .masked { height: clamp(16px, 6dvh, 24px); }
+  dialog { padding: 14px; }
+  dialog h2 { font-size: 1.18rem; }
+  .dialog-actions { flex-wrap: nowrap; margin-top: 8px; }
+}
