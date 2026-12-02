@@ -41,6 +41,20 @@
   margin-inline-start: .4em;
 }
 
+#map-seoul {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#map-seoul .ui-icon { flex: 0 0 13px; width: 13px; height: 13px; margin-inline-end: 4px; }
+#map-seoul.map-cleared .ui-icon { fill: currentColor; }
+#map-seoul.map-cleared::after { content: none; }
+#map-seoul[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
 .map-shell {
   display: grid;
   grid-template-areas: "toolbar" "map";
@@ -255,7 +269,7 @@
   .hunt-maps {
     grid-area: tabs;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
     overflow: visible;
     padding: 0;
@@ -263,13 +277,14 @@
   }
 
   .hunt-maps a {
-    grid-column: span 2;
     justify-content: center;
     padding-inline: 5px;
-    font-size: .77rem;
+    font-size: .74rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
   }
 
-  .hunt-maps a:nth-child(n + 4) { grid-column: span 3; }
   .hunt-maps a:focus-visible { outline-offset: -3px; }
   .hunt-maps a[aria-current="page"]:focus-visible { outline-color: var(--surface); }
 
@@ -332,5 +347,4 @@
   .hunt { grid-template-columns: clamp(148px, 30vw, 190px) minmax(0, 1fr); }
   .hunt-maps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hunt-maps a { white-space: normal; text-align: center; line-height: 1.15; }
-  .hunt-maps a:last-child { grid-column: 1 / -1; }
 }

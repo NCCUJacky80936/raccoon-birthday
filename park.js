@@ -3,9 +3,10 @@
 const $ = (id) => document.getElementById(id);
 const {
   hasMergeStamp, mergeStampTier, mergeCollectionSize, readMergeProgress, readMergeCollection,
-  wallyKeys, readWallyBest, requiredDateLevels, dateLevelCount, readDateClears, countRequiredDateClears,
+  wallyCoreKeys, wallyBonusKeys, readWallyBest,
+  requiredDateLevels, dateLevelCount, readDateClears, countRequiredDateClears,
 } = BirthdayParkProgress;
-const wallyRecords = Object.entries(wallyKeys);
+const wallyRecords = Object.entries(wallyCoreKeys);
 const stampMain = $("stamp-main");
 const reveal = $("reveal-gift");
 const giftDialog = $("gift-dialog");
@@ -21,6 +22,7 @@ function updatePark() {
   const lights = { merge: hasMergeStamp(mergeProgress), wally: !pendingMaps.length, date: dateCleared === requiredDateLevels };
   const mergeRemaining = mergeCollectionSize - readMergeCollection(mergeProgress).size;
   const dateRemaining = dateLevelCount - dateClears.size;
+  const seoulEarned = readWallyBest(wallyBonusKeys.seoul) !== null;
 
   $("merge-goal").textContent = "目標 Lv." + (mergeStampTier + 1);
   $("wally-goal").textContent = found + " / " + wallyRecords.length;
@@ -28,8 +30,8 @@ function updatePark() {
   $("merge-bonus").textContent = mergeRemaining ? `還差 ${mergeRemaining} 個造型` : `${mergeCollectionSize} 個造型全解鎖`;
   $("date-bonus").textContent = dateRemaining ? `還差 ${dateRemaining} 關` : `${dateLevelCount} 關全破`;
   $("wally-card").href = found && pendingMaps.length
-    ? "wally/?map=" + pendingMaps[0][0] + "&v=motion"
-    : "wally/?v=motion";
+    ? "wally/?map=" + pendingMaps[0][0] + "&v=seoul"
+    : "wally/?v=seoul";
 
   for (const [game, lit] of Object.entries(lights)) {
     $(game + "-card").classList.toggle("is-complete", lit);
@@ -45,6 +47,12 @@ function updatePark() {
     $("star-" + game).classList.toggle("is-earned", earned);
     $("star-" + game + "-status").textContent = earned ? "已獲得星星" : "尚未獲得星星";
   }
+  const seoulProgress = seoulEarned ? "1 / 1" : "0 / 1";
+  $("star-seoul").classList.toggle("is-earned", seoulEarned);
+  $("star-seoul").title = "景福宮韓服加碼地圖：" + seoulProgress;
+  $("star-seoul").setAttribute("aria-label", "景福宮韓服加碼地圖，" + seoulProgress + "，" + (seoulEarned ? "已獲得星星" : "尚未獲得星星"));
+  $("star-seoul-label").textContent = "景福宮加碼 " + seoulProgress;
+  $("star-seoul-status").textContent = seoulEarned ? "已獲得星星" : "尚未獲得星星";
 
   const total = Object.values(lights).filter(Boolean).length;
   const stampTotal = Object.keys(lights).length;
@@ -52,7 +60,7 @@ function updatePark() {
   $("stamp-count").textContent = total + " / " + stampTotal;
   reveal.hidden = !unlocked;
   stampMain.classList.toggle("is-unlocked", unlocked);
-  revealBonus.hidden = mergeRemaining !== 0 || dateRemaining !== 0;
+  revealBonus.hidden = mergeRemaining !== 0 || dateRemaining !== 0 || !seoulEarned;
 }
 
 reveal.addEventListener("click", () => {

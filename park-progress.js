@@ -4,13 +4,17 @@ const BirthdayParkProgress = (() => {
   const mergeKey = "raccoon-birthday.ugly-merge.v1";
   const mergeStampTier = 7;
   const mergeCollectionSize = 10;
-  const wallyKeys = Object.freeze({
+  const wallyCoreKeys = Object.freeze({
     shifen: "raccoon-birthday.wally.v1",
     qingtiangang: "raccoon-birthday.wally.qingtiangang.v1",
     bangkok: "raccoon-birthday.wally.bangkok.v1",
     chishang: "raccoon-birthday.wally.chishang.v1",
     day6: "raccoon-birthday.wally.day6.v1",
   });
+  const wallyBonusKeys = Object.freeze({
+    seoul: "raccoon-birthday.wally.seoul.v1",
+  });
+  const wallyKeys = Object.freeze({ ...wallyCoreKeys, ...wallyBonusKeys });
   const dateKey = "birthday-park-christmas-date-cleared-v1";
   const requiredDateLevels = 10;
   const dateLevelCount = 30;
@@ -70,6 +74,7 @@ const BirthdayParkProgress = (() => {
 
   return Object.freeze({
     mergeKey, mergeStampTier, mergeCollectionSize, readMergeProgress, readMergeCollection, hasMergeStamp,
-    wallyKeys, readWallyBest, dateKey, requiredDateLevels, dateLevelCount, readDateClears, countRequiredDateClears,
+    wallyCoreKeys, wallyBonusKeys, wallyKeys, readWallyBest,
+    dateKey, requiredDateLevels, dateLevelCount, readDateClears, countRequiredDateClears,
   });
 })();

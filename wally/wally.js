@@ -10,7 +10,7 @@ const hintButton = $('hint-button');
 const retryButton = $('retry');
 const loadStatus = $('map-load-status');
 const HINT_AFTER_SECONDS = 60;
-const { wallyKeys, readWallyBest } = BirthdayParkProgress;
+const { wallyKeys, wallyCoreKeys, readWallyBest } = BirthdayParkProgress;
 const hunts = {
   shifen: {
     map: WALLY_MAP,
@@ -50,17 +50,29 @@ const hunts = {
       { file: 'day6.webp', alt: '兩人在演唱會觀眾席拿著藍色應援手幅自拍，臉頰都貼了白色貼布。' },
       { file: 'day6-outfits.webp', alt: '兩人在石牆前合照，左側穿深綠上衣和淡黃領帶，右側穿淺藍襯衫和紅領帶。' }
     ]
+  },
+  seoul: {
+    map: WALLY_SEOUL,
+    saveKey: wallyKeys.seoul,
+    name: '景福宮韓服',
+    clue: '找出穿銀白韓服、拿手機自拍的黑貓，以及牠身旁穿灰紫韓服的浣熊。',
+    hintTitle: '韓服線索',
+    photos: [
+      { file: 'seoul-hanbok.webp', alt: '穿銀白韓服的黑貓拿著手機，身旁是穿灰紫韓服的浣熊。兩人都戴黑色寬簷帽。' }
+    ]
   }
 };
 const mapIds = Object.keys(hunts);
+const coreMapIds = Object.keys(wallyCoreKeys);
 const requestedHunt = new URLSearchParams(location.search).get('map');
 const huntId = Object.hasOwn(hunts, requestedHunt) ? requestedHunt : 'shifen';
-const { map: { width, height, tiles, target, maxZoom = 8 }, saveKey, name, clue, photoAlt,
+const { map: { width, height, tiles, target, maxZoom = 8 }, saveKey, name, clue, photoAlt, hintTitle,
   photos = [{ file: huntId + '.webp', alt: photoAlt }] } = hunts[huntId];
 const pointers = new Map();
 
 const activeMap = $('map-' + huntId);
 activeMap.setAttribute('aria-current', 'page');
+if (hintTitle) $('hint-title').textContent = hintTitle;
 if (name) {
   $('hunt-description').textContent = clue;
   viewport.setAttribute('aria-label', name + '地圖');
@@ -89,24 +101,35 @@ function timeText(seconds) {
 
 function updateStatus() {
   $('best').textContent = best === null ? '' : '最快 ' + timeText(best);
-  const incomplete = [];
+  const coreIncomplete = [];
+  let seoulCleared = false;
   for (const id of mapIds) {
     const link = $('map-' + id);
     const cleared = (id === huntId ? best : readWallyBest(hunts[id].saveKey)) !== null;
-    if (!cleared) incomplete.push(id);
+    if (id === 'seoul') seoulCleared = cleared;
+    else if (!cleared) coreIncomplete.push(id);
     link.classList.toggle('map-cleared', cleared);
-    link.setAttribute('aria-label', link.textContent + (cleared ? '，已通過' : ''));
+    link.setAttribute('aria-label', link.textContent + (id === 'seoul'
+      ? (cleared ? '，已獲得加碼星星' : '，加碼星星尚未獲得')
+      : (cleared ? '，已通過' : '，尚未通過')));
   }
-  const foundCount = mapIds.length - incomplete.length;
+  const foundCount = coreMapIds.length - coreIncomplete.length;
   const progress = $('hunt-progress');
-  $('hunt-count').textContent = foundCount + ' / ' + mapIds.length;
-  $('hunt-count').hidden = incomplete.length === 0;
-  $('hunt-complete').toggleAttribute('hidden', incomplete.length !== 0);
-  progress.setAttribute('aria-label', '已找到 ' + foundCount + ' 張，共 ' + mapIds.length + ' 張');
-  progress.classList.toggle('is-complete', incomplete.length === 0);
+  if (huntId === 'seoul') {
+    $('hunt-count').textContent = seoulCleared ? '加碼完成' : '加碼挑戰';
+    $('hunt-complete').hidden = true;
+    progress.setAttribute('aria-label', seoulCleared ? '景福宮加碼地圖已完成，已獲得星星' : '景福宮加碼地圖尚未完成，星星尚未獲得');
+    progress.classList.toggle('is-complete', seoulCleared);
+  } else {
+    $('hunt-count').textContent = foundCount + ' / ' + coreMapIds.length;
+    $('hunt-count').hidden = false;
+    $('hunt-complete').toggleAttribute('hidden', coreIncomplete.length !== 0);
+    progress.setAttribute('aria-label', '已找到 ' + foundCount + ' 張主線地圖，共 ' + coreMapIds.length + ' 張');
+    progress.classList.toggle('is-complete', coreIncomplete.length === 0);
+  }
 
-  const currentIndex = mapIds.indexOf(huntId);
-  const nextId = incomplete.find(id => mapIds.indexOf(id) > currentIndex) ?? incomplete[0];
+  const currentIndex = coreMapIds.indexOf(huntId);
+  const nextId = coreIncomplete.find(id => coreMapIds.indexOf(id) > currentIndex) ?? coreIncomplete[0];
   const nextLink = $('next-map');
   $('hunt-home').hidden = !nextId;
   if (nextId) {
@@ -114,7 +137,7 @@ function updateStatus() {
     nextLink.href = mapLink.href;
     nextLink.textContent = '下一張 ' + mapLink.textContent;
   } else {
-    nextLink.href = '../?v=motion';
+    nextLink.href = '../?v=seoul';
     nextLink.textContent = '回首頁';
   }
 }
@@ -228,7 +251,7 @@ function checkAnswer(x, y) {
   marker.style.cssText = 'left:' + (target.x - target.w / 2) + 'px;top:' + (target.y - target.h / 2)
     + 'px;width:' + target.w + 'px;height:' + target.h + 'px;';
   world.append(marker);
-  $('found-message').textContent = '用時 ' + timeText(seconds);
+  $('found-message').textContent = (huntId === 'seoul' ? '獲得加碼星星 · ' : '') + '用時 ' + timeText(seconds);
   showPhoto(dialog);
 }
 

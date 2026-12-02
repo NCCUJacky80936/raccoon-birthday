@@ -6,30 +6,32 @@
   <meta name="theme-color" content="#f6f5f0">
   <title>尋找 Wally｜浣熊生日樂園</title>
   <link rel="stylesheet" href="../park-shell.css?v=screen">
-  <link rel="stylesheet" href="wally.css?v=screen-2">
-  <script defer src="../park-progress.js?v=editorial"></script>
-  <script defer src="map.js?v=editorial"></script>
-  <script defer src="qingtiangang.js?v=editorial"></script>
-  <script defer src="bangkok.js?v=faces"></script>
-  <script defer src="chishang.js?v=faces"></script>
-  <script defer src="day6.js?v=editorial"></script>
-  <script defer src="wally.js?v=motion"></script>
+  <link rel="stylesheet" href="wally.css?v=seoul">
+  <script defer src="../park-progress.js?v=seoul"></script>
+  <script defer src="map.js?v=seoul"></script>
+  <script defer src="qingtiangang.js?v=seoul"></script>
+  <script defer src="bangkok.js?v=seoul"></script>
+  <script defer src="chishang.js?v=seoul"></script>
+  <script defer src="day6.js?v=seoul"></script>
+  <script defer src="seoul.js?v=seoul"></script>
+  <script defer src="wally.js?v=seoul"></script>
 </head>
 <body class="app">
   <header class="game-header">
-    <a class="back-link" href="../?v=motion" aria-label="回首頁" title="回首頁">
+    <a class="back-link" href="../?v=seoul" aria-label="回首頁" title="回首頁">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1 class="game-title">尋找 Wally</h1>
-    <span id="hunt-progress" class="game-status" role="status" aria-live="polite" aria-label="已找到 0 張，共 5 張"><span id="hunt-count">0 / 5</span><svg id="hunt-complete" class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m5 12 4 4L19 6"/></svg></span>
+    <span id="hunt-progress" class="game-status" role="status" aria-live="polite" aria-label="已找到 0 張主線地圖，共 5 張"><span id="hunt-count">0 / 5</span><svg id="hunt-complete" class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m5 12 4 4L19 6"/></svg></span>
   </header>
   <main id="main-content" class="hunt">
     <nav class="hunt-maps" aria-label="選擇地圖">
-      <a id="map-shifen" href="?map=shifen&amp;v=motion">十分老街</a>
-      <a id="map-qingtiangang" href="?map=qingtiangang&amp;v=motion">擎天岡野餐</a>
-      <a id="map-bangkok" href="?map=bangkok&amp;v=motion">雨夜曼谷</a>
-      <a id="map-chishang" href="?map=chishang&amp;v=motion">池上伯朗大道</a>
-      <a id="map-day6" href="?map=day6&amp;v=motion">DAY6 林口演唱會</a>
+      <a id="map-shifen" href="?map=shifen&amp;v=seoul">十分老街</a>
+      <a id="map-qingtiangang" href="?map=qingtiangang&amp;v=seoul">擎天岡野餐</a>
+      <a id="map-bangkok" href="?map=bangkok&amp;v=seoul">雨夜曼谷</a>
+      <a id="map-chishang" href="?map=chishang&amp;v=seoul">池上伯朗大道</a>
+      <a id="map-day6" href="?map=day6&amp;v=seoul">DAY6 林口演唱會</a>
+      <a id="map-seoul" href="?map=seoul&amp;v=seoul"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.9 5.9 6.5 1-4.7 4.5 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.5 6.5-1z"/></svg>景福宮・加碼</a>
     </nav>
     <div class="map-shell">
       <div class="map-toolbar">
@@ -69,9 +71,9 @@
     <p id="found-message"></p>
     <div class="hunt-photos"></div>
     <div class="hunt-dialog-actions">
-      <a id="next-map" class="hunt-continue" href="../?v=motion">回首頁</a>
+      <a id="next-map" class="hunt-continue" href="../?v=seoul">回首頁</a>
       <button id="keep-looking" type="button" autofocus>回到地圖</button>
-      <a id="hunt-home" class="hunt-exit" href="../?v=motion" hidden>回首頁</a>
+      <a id="hunt-home" class="hunt-exit" href="../?v=seoul" hidden>回首頁</a>
     </div>
   </dialog>
 </body>

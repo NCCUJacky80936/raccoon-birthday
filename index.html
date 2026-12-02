@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#F6F5F0">
   <title>浣熊學弟｜生日集章</title>
   <link rel="stylesheet" href="park-shell.css?v=screen">
-  <link rel="stylesheet" href="park.css?v=screen-2">
-  <script defer src="park-progress.js?v=stars"></script>
-  <script defer src="park.js?v=bonus"></script>
+  <link rel="stylesheet" href="park.css?v=seoul">
+  <script defer src="park-progress.js?v=seoul"></script>
+  <script defer src="park.js?v=seoul"></script>
 </head>
 <body class="app">
   <main class="park">
@@ -25,7 +25,7 @@
         </div>
         <ol class="stamp-slots" aria-label="三枚通關印章">
           <li id="seal-merge" title="合出第 8 級造型"><span class="seal-number">01</span><svg class="seal-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><circle cx="36" cy="36" r="27"/><text x="36" y="40">CLEAR</text></svg></li>
-          <li id="seal-wally" title="通過全部 5 張地圖"><span class="seal-number">02</span><svg class="seal-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><circle cx="36" cy="36" r="27"/><text x="36" y="40">CLEAR</text></svg></li>
+          <li id="seal-wally" title="通過全部 5 張主線地圖"><span class="seal-number">02</span><svg class="seal-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><circle cx="36" cy="36" r="27"/><text x="36" y="40">CLEAR</text></svg></li>
           <li id="seal-date" title="通過第 1–10 關"><span class="seal-number">03</span><svg class="seal-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><circle cx="36" cy="36" r="27"/><text x="36" y="40">CLEAR</text></svg></li>
         </ol>
         <button class="primary stamp-open" type="button" id="reveal-gift" aria-haspopup="dialog" aria-controls="gift-dialog" hidden>
@@ -43,10 +43,14 @@
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.9 5.9 6.5 1-4.7 4.5 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.5 6.5-1z"/></svg>
           <span>聖誕約會全破</span><span class="sr-only" id="star-date-status">尚未獲得星星</span>
         </li>
+        <li id="star-seoul" title="景福宮韓服加碼地圖：0 / 1" aria-label="景福宮韓服加碼地圖，0 / 1，尚未獲得星星">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.9 5.9 6.5 1-4.7 4.5 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.5 6.5-1z"/></svg>
+          <span id="star-seoul-label">景福宮加碼 0 / 1</span><span class="sr-only" id="star-seoul-status">尚未獲得星星</span>
+        </li>
       </ul>
-      <button class="stamp-open bonus-open" type="button" id="reveal-bonus" aria-haspopup="dialog" aria-controls="bonus-dialog" hidden>
+      <button class="stamp-open bonus-open" type="button" id="reveal-bonus" aria-haspopup="dialog" aria-controls="bonus-dialog" aria-label="集滿 3 顆星，領取德國免費一餐兌換券" hidden>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v3a2.5 2.5 0 0 0 0 5v3H4v-3a2.5 2.5 0 0 0 0-5zM15 7v2m0 2v2m0 2v2"/></svg>
-        領取加碼兌換券
+        領取德國一餐兌換券
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
       </button>
     </section>
@@ -63,7 +67,7 @@
         </div>
         <div class="preview preview-mystery" aria-hidden="true"><span class="mystery-silhouette"></span><span class="mystery-question">?</span></div>
       </a>
-      <a class="game-card" id="wally-card" href="wally/?v=motion" aria-labelledby="wally-title" aria-describedby="wally-goal wally-status">
+      <a class="game-card" id="wally-card" href="wally/?v=seoul" aria-labelledby="wally-title" aria-describedby="wally-goal wally-status">
         <div class="game-body">
           <span class="game-number" aria-hidden="true">02</span>
           <h2 id="wally-title">尋找 Wally</h2>
@@ -112,7 +116,7 @@
     <div class="ticket-copy">
       <span class="ticket-number">加碼</span>
       <h2 id="bonus-name">德國免費一餐兌換券</h2>
-      <p>在德國，這餐我請。</p>
+      <p>三顆星集滿了。在德國，這餐我請。</p>
       <form method="dialog"><button class="primary" autofocus>收下兌換券</button></form>
     </div>
   </dialog>

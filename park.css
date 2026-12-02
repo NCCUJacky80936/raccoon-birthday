@@ -18,7 +18,7 @@
 .is-complete .seal-number { visibility: hidden; }
 .is-complete .seal-mark { display: block; animation: press-seal .4s var(--ease) both; }
 @keyframes press-seal { from { transform: rotate(var(--tilt)) scale(1.25); opacity: .45; } to { transform: rotate(var(--tilt)) scale(1); opacity: 1; } }
-.bonus-stars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 11px 0 0; margin: 14px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.bonus-stars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 11px 0 0; margin: 14px 0 0; border-top: 1px solid var(--line); list-style: none; }
 .bonus-stars li { display: flex; justify-content: center; align-items: center; gap: 6px; color: #565a56; font-size: .75rem; }
 .bonus-stars .ui-icon { flex: 0 0 18px; width: 18px; height: 18px; color: var(--muted); }
 .bonus-stars .is-earned { color: var(--accent); font-weight: 600; }
