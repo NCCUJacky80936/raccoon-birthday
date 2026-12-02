@@ -56,9 +56,8 @@ const hunts = {
     saveKey: wallyKeys.seoul,
     name: '景福宮韓服',
     clue: '找出穿銀白韓服、拿手機自拍的黑貓，以及牠身旁穿灰紫韓服的浣熊。',
-    hintTitle: '韓服線索',
     photos: [
-      { file: 'seoul-hanbok.webp', alt: '穿銀白韓服的黑貓拿著手機，身旁是穿灰紫韓服的浣熊。兩人都戴黑色寬簷帽。' }
+      { file: 'seoul-original.webp', alt: '兩人在景福宮前穿著銀白與灰紫韓服，戴著黑色寬簷帽自拍。' }
     ]
   }
 };
@@ -66,13 +65,12 @@ const mapIds = Object.keys(hunts);
 const coreMapIds = Object.keys(wallyCoreKeys);
 const requestedHunt = new URLSearchParams(location.search).get('map');
 const huntId = Object.hasOwn(hunts, requestedHunt) ? requestedHunt : 'shifen';
-const { map: { width, height, tiles, target, maxZoom = 8 }, saveKey, name, clue, photoAlt, hintTitle,
+const { map: { width, height, tiles, target, maxZoom = 8 }, saveKey, name, clue, photoAlt,
   photos = [{ file: huntId + '.webp', alt: photoAlt }] } = hunts[huntId];
 const pointers = new Map();
 
 const activeMap = $('map-' + huntId);
 activeMap.setAttribute('aria-current', 'page');
-if (hintTitle) $('hint-title').textContent = hintTitle;
 if (name) {
   $('hunt-description').textContent = clue;
   viewport.setAttribute('aria-label', name + '地圖');
