@@ -70,13 +70,12 @@ reveal.addEventListener("click", () => {
     giftDialog.append($("gift-ticket").content.cloneNode(true));
     $("gift-photo").src = "assets/steam-air-fryer.webp";
     $("open-telegram").addEventListener("click", () => {
-      const message = "我通關了🥳🥳🥳";
+      const message = "我通關了🥳🥳🥳 想再跟您約時間拿小米氣炸鍋！";
       const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
         || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
       // Telegram Desktop requires a nonempty first field and inserts it as draft text.
-      const share = new URL(mobile ? "tg://msg" : "tg://msg_url");
-      share.searchParams.set(mobile ? "text" : "url", message);
-      window.location.assign(share.href);
+      const share = mobile ? "tg://msg?text=" : "tg://msg_url?url=";
+      window.location.assign(share + encodeURIComponent(message));
     });
   }
   giftDialog.showModal();
