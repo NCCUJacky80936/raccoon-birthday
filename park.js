@@ -69,6 +69,9 @@ reveal.addEventListener("click", () => {
   if (!giftDialog.firstElementChild) {
     giftDialog.append($("gift-ticket").content.cloneNode(true));
     $("gift-photo").src = "assets/steam-air-fryer.webp";
+    $("open-telegram").addEventListener("click", () => {
+      window.location.assign("tg://new");
+    });
   }
   giftDialog.showModal();
 });
