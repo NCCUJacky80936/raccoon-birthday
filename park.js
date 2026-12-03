@@ -70,7 +70,11 @@ reveal.addEventListener("click", () => {
     giftDialog.append($("gift-ticket").content.cloneNode(true));
     $("gift-photo").src = "assets/steam-air-fryer.webp";
     $("open-telegram").addEventListener("click", () => {
-      window.location.assign("tg://new");
+      const gameUrl = new URL("./", window.location.href);
+      const share = new URL("tg://msg_url");
+      share.searchParams.set("url", gameUrl.href);
+      share.searchParams.set("text", "我通關了");
+      window.location.assign(share.href);
     });
   }
   giftDialog.showModal();
