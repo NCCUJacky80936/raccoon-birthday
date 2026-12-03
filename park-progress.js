@@ -16,7 +16,7 @@ const BirthdayParkProgress = (() => {
   });
   const wallyKeys = Object.freeze({ ...wallyCoreKeys, ...wallyBonusKeys });
   const dateKey = "birthday-park-christmas-date-cleared-v1";
-  const requiredDateLevels = 10;
+  const requiredDateLevels = 18;
   const dateLevelCount = 30;
 
   function readStored(key) {
