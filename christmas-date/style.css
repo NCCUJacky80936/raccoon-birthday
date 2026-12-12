@@ -302,6 +302,9 @@
   line-height: 1.3;
 }
 .feedback-row p { margin: 0; color: var(--accent); }
+#help { min-width: 52px; min-height: 40px; padding: 3px 8px; white-space: nowrap; color: var(--accent); }
+#help.suggest { background: var(--accent); color: white; }
+.result-actions #home.primary { flex: 1 0 100%; justify-content: center; order: -1; border-radius: 12px; text-decoration: none; }
 .feedback-row #advance { min-height: 32px; padding: 1px 9px; font-size: .77rem; white-space: nowrap; }
 
 .obstacles { position: relative; }

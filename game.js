@@ -23,6 +23,28 @@ let mute = saved.mute !== false;
 let audioContext;
 let score, current, upcoming, bag, aim, cooldown, ended, hasDropped;
 let activePointer = null;
+const roundKey = progressKey + '.round';
+const portrait = $('portrait');
+const resume = $('resume');
+let combo = 0;
+let awardPending = false;
+let noticeTimer;
+
+function notice(text) {
+  clearTimeout(noticeTimer);
+  $('guide').textContent = text;
+  noticeTimer = setTimeout(() => { $('guide').textContent = ''; }, 2300);
+}
+
+function showPortrait(tier, earned = false) {
+  portrait.classList.toggle('earned', earned);
+  $('portrait-title').textContent = earned ? '生日印章到手！' : '第 ' + (tier + 1) + ' 級造型';
+  $('portrait-photo').src = images[tier].src;
+  $('portrait-photo').alt = '第 ' + (tier + 1) + ' 級照片';
+  $('keep').textContent = earned ? '繼續挑戰' : '回到遊戲';
+  portrait.showModal();
+}
+$('keep').onclick = () => portrait.close();
 const effects = [];
 const assetRoot = new URL('.', document.currentScript.src);
 
@@ -45,7 +67,7 @@ function saveProgress() {
       best, mute, stampEarned, discoveredTiers: [...discoveredTiers],
     }));
   } catch {
-    // The game remains playable when browser storage is unavailable.
+    BirthdayParkProgress.warnStorage();
   }
 }
 
@@ -67,7 +89,12 @@ function updateCollection() {
       const img = document.createElement('img');
       img.alt = '';
       img.src = new URL(piece.src, assetRoot);
-      item.append(img, number);
+      const zoom = document.createElement('button');
+      zoom.type = 'button';
+      zoom.setAttribute('aria-label', '放大第 ' + (index + 1) + ' 級照片');
+      zoom.append(img, number);
+      zoom.onclick = () => showPortrait(index);
+      item.append(zoom);
     }
     return item;
   });
@@ -142,6 +169,10 @@ function merge(tier, x, y, topPair) {
   const tierDiscovered = !discoveredTiers.has(tier);
   discoveredTiers.add(tier);
   stampEarned ||= earnedNow;
+  awardPending ||= earnedNow;
+  combo++;
+  if (tierDiscovered) notice('解鎖新造型 · Lv.' + (tier + 1));
+  else if (combo > 1) notice('連續合成 × ' + combo);
   if (tierDiscovered || earnedNow) updateCollection();
   if (topPair) feedback.textContent = '雙壓軸清場！';
   else if (earnedNow) feedback.textContent = '通關印章到手！';
@@ -154,13 +185,72 @@ function merge(tier, x, y, topPair) {
 function finish() {
   if (ended) return;
   ended = true;
+  clearRound();
   $('result-text').textContent = '本局 ' + score + ' 分　·　最高 ' + best + ' 分';
   result.showModal();
 }
 
 let pile;
 
+function clearRound() {
+  try { localStorage.removeItem(roundKey); }
+  catch { BirthdayParkProgress.warnStorage(); }
+}
+
+function saveRound() {
+  if (!hasDropped || ended) return;
+  const bodies = pile.bodies.map(({tier,x,y,vx,vy,angle,spin,landed}) =>
+    ({tier,x,y,vx,vy,angle,spin,landed}));
+  try {
+    localStorage.setItem(roundKey, JSON.stringify({
+      bodies, score, current, upcoming, bag, aim, cooldown, overflow: pile.overflowSteps,
+    }));
+  } catch { BirthdayParkProgress.warnStorage(); }
+}
+
+function loadRound() {
+  let raw;
+  try { raw = localStorage.getItem(roundKey); }
+  catch { BirthdayParkProgress.warnStorage(); return; }
+  if (!raw) return;
+  try {
+    const r = JSON.parse(raw);
+    const tierOK = t => Number.isInteger(t) && !!PIECES[t];
+    if (![r.current, r.upcoming, ...r.bag].every(tierOK)
+      || ![r.score, r.aim, r.cooldown, r.overflow].every(Number.isFinite)
+      || r.bodies.length > 200 || !r.bodies.every(b => tierOK(b.tier)
+        && [b.x,b.y,b.vx,b.vy,b.angle,b.spin].every(Number.isFinite))) throw Error('Invalid round');
+    for (const b of r.bodies) {
+      const body = pile.add(b.tier,b.x,b.y,b.vx,b.vy,b.angle);
+      body.spin = b.spin;
+      body.landed = b.landed;
+    }
+    pile.overflowSteps = r.overflow;
+    ({score, current, upcoming, bag, aim, cooldown} = r);
+    hasDropped = true;
+    scoreLabel.textContent = score;
+    previewNext();
+    $('resume-score').textContent = '上次玩到 ' + score + ' 分，照片都還在。';
+    resume.showModal();
+  } catch {
+    clearRound();
+    restart();
+    notice('上次的棋盤無法讀取，已開新局。');
+  }
+}
+window.addEventListener('pagehide', saveRound);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveRound(); });
+$('resume-play').onclick = () => resume.close();
+$('fresh').onclick = () => { resume.close(); requestRestart(); };
+
 function restart() {
+  if (hasDropped) clearRound();
+  awardPending = false;
+  combo = 0;
+  clearTimeout(noticeTimer);
+  $('guide').textContent = matchMedia('(pointer: fine)').matches
+    ? '移動滑鼠瞄準，點一下投放。相同照片碰在一起就能合成！'
+    : '左右拖曳，放開投下。相同照片碰在一起就能合成！';
   if (result.open) result.close();
   if (confirmRestart.open) confirmRestart.close();
   pile = new PhotoPile(merge, finish);
@@ -200,6 +290,8 @@ function drop() {
   if (ended || confirmRestart.open || cooldown > 0) return;
   enableSound();
   pile.add(current, aim, dropY);
+  if (!hasDropped) $('guide').textContent = '';
+  combo = 0;
   hasDropped = true;
   playTone('drop');
   current = upcoming;
@@ -207,6 +299,7 @@ function drop() {
   cooldown = 0.48;
   aim = clampAim(aim);
   previewNext();
+  saveRound();
 }
 
 function pointToAim(event) {
@@ -291,9 +384,9 @@ function render() {
   ctx.setLineDash([]);
   ctx.font = '12px ' + canvasFont;
   ctx.fillStyle = dangerColor;
-  ctx.fillText('警戒線', LEFT_WALL + 7, DANGER_LINE - 8);
+  ctx.fillText(pile.danger > 0 ? '快滿了！別讓照片超過警戒線' : '警戒線', LEFT_WALL + 7, DANGER_LINE - 8);
   if (pile.danger > 0) {
-    ctx.fillRect(LEFT_WALL, DANGER_LINE + 2, (RIGHT_WALL - LEFT_WALL) * Math.min(1, pile.danger), 2);
+    ctx.fillRect(LEFT_WALL, DANGER_LINE + 2, (RIGHT_WALL - LEFT_WALL) * Math.min(1, pile.danger), 6);
   }
 
   if (!ended) {
@@ -340,12 +433,18 @@ let carry = 0;
 function frame(now) {
   const elapsed = Math.min(0.043, (now - previous) / 1000);
   previous = now;
-  if (!ended && !confirmRestart.open && !document.hidden) {
+  if (!ended && !confirmRestart.open && !portrait.open && !resume.open && !document.hidden) {
     carry += elapsed;
     while (carry >= STEP && !ended) {
       cooldown = Math.max(0, cooldown - STEP);
       pile.step();
       carry -= STEP;
+      if (awardPending && !ended) {
+        awardPending = false;
+        saveRound();
+        showPortrait(stampTier, true);
+        break;
+      }
     }
   } else {
     carry = 0;
@@ -359,4 +458,6 @@ function frame(now) {
 bestLabel.textContent = best;
 updateSound();
 restart();
+loadRound();
+if (hasDropped) $('guide').textContent = '';
 requestAnimationFrame(frame);

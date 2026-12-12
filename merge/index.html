@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F6F5F0">
   <title>浣熊合成機｜生日集章</title>
-  <link rel="stylesheet" href="../park-shell.css?v=screen">
-  <link rel="stylesheet" href="../style.css?v=album-scroll-2">
-  <script defer src="../park-progress.js?v=stars"></script>
+  <link rel="stylesheet" href="../park-shell.css?v=party1">
+  <link rel="stylesheet" href="../style.css?v=party1">
+  <script defer src="../park-progress.js?v=party1"></script>
   <script defer src="../pieces.js"></script>
   <script defer src="../physics.js?v=2"></script>
-  <script defer src="../game.js?v=stars"></script>
+  <script defer src="../game.js?v=party1"></script>
 </head>
 <body class="app">
   <a class="skip-link" href="#main-content">跳到主要內容</a>
@@ -33,6 +33,7 @@
       </div>
       <p class="sr-only" id="feedback" aria-live="polite"></p>
       <div class="merge-tools" aria-label="本局操作">
+        <p id="guide">左右拖曳，放開投下。<br>相同照片碰在一起就能合成！</p>
         <button id="sound" type="button" aria-label="音效" aria-pressed="false">
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="sound-on" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" hidden/><path id="sound-off" d="m16 10 5 5m0-5-5 5"/></svg>
         </button>
@@ -44,6 +45,22 @@
       <ol id="levels"></ol>
     </details>
   </main>
+  <dialog id="portrait" aria-labelledby="portrait-title">
+    <h2 id="portrait-title"></h2>
+    <img id="portrait-photo" alt="">
+    <div class="dialog-actions">
+      <button id="keep" class="primary" type="button">繼續玩</button>
+      <a class="park-exit" href="../?v=party1">回集章卡</a>
+    </div>
+  </dialog>
+  <dialog id="resume" aria-labelledby="resume-title">
+    <h2 id="resume-title">繼續上次的遊戲？</h2>
+    <p id="resume-score"></p>
+    <div class="dialog-actions">
+      <button class="primary" id="resume-play">繼續玩</button>
+      <button id="fresh">另開新局</button>
+    </div>
+  </dialog>
   <dialog id="result" aria-labelledby="result-title">
     <h2 id="result-title">本局結束</h2>
     <p id="result-text"></p>

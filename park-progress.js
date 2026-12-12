@@ -19,10 +19,33 @@ const BirthdayParkProgress = (() => {
   const requiredDateLevels = 18;
   const dateLevelCount = 30;
 
+  function warnStorage() {
+    let warning = document.getElementById('save-warning');
+    if (!warning) {
+      warning = document.createElement('button');
+      warning.id = 'save-warning';
+      warning.type = 'button';
+      warning.setAttribute('role', 'alert');
+      warning.textContent = '進度無法儲存，離開後可能消失。請確認瀏覽器允許儲存資料。點此關閉';
+      warning.onclick = () => warning.remove();
+    }
+    (document.querySelector('dialog[open]') || document.body).append(warning);
+  }
+
+  document.addEventListener('toggle', event => {
+    if (event.target.tagName === 'DIALOG' && document.getElementById('save-warning')) warnStorage();
+  }, true);
+
+  function stampCount() {
+    return Number(hasMergeStamp()) + Number(Object.values(wallyCoreKeys).every(key => readWallyBest(key) !== null))
+      + Number(countRequiredDateClears() === requiredDateLevels);
+  }
+
   function readStored(key) {
     try {
       return localStorage.getItem(key);
     } catch {
+      warnStorage();
       return null;
     }
   }
@@ -73,6 +96,7 @@ const BirthdayParkProgress = (() => {
   }
 
   return Object.freeze({
+    stampCount, warnStorage,
     mergeKey, mergeStampTier, mergeCollectionSize, readMergeProgress, readMergeCollection, hasMergeStamp,
     wallyCoreKeys, wallyBonusKeys, wallyKeys, readWallyBest,
     dateKey, requiredDateLevels, dateLevelCount, readDateClears, countRequiredDateClears,

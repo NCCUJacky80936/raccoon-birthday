@@ -9,7 +9,7 @@ const hintDialog = $('hint');
 const hintButton = $('hint-button');
 const retryButton = $('retry');
 const loadStatus = $('map-load-status');
-const HINT_AFTER_SECONDS = 60;
+const HINT_AFTER_SECONDS = 30;
 const { wallyKeys, wallyCoreKeys, readWallyBest } = BirthdayParkProgress;
 const hunts = {
   shifen: {
@@ -23,7 +23,7 @@ const hunts = {
     name: '擎天岡野餐',
     clue: '找到在野餐自拍的黑貓，和牠身旁吃迷你甜甜圈的浣熊。',
     photos: [
-      { file: 'qingtiangang.webp?v=picnic', alt: '兩人在擎天岡野餐自拍，其中一人拿著一盒迷你甜甜圈。' },
+      { file: 'qingtiangang.webp?v=party1', alt: '兩人在擎天岡野餐自拍，其中一人拿著一盒迷你甜甜圈。' },
       { file: 'qingtiangang-donuts.webp', alt: '浣熊角色的參考照片，穿黑衣的旅人正咬著紅色迷你甜甜圈。' }
     ]
   },
@@ -80,6 +80,28 @@ if (name) {
 let best = readWallyBest(saveKey);
 let startedAt = performance.now();
 let completed = false;
+let pausedAt = null;
+let photoTimer;
+let messageTimer;
+$('memory-note').textContent = birthdayMemories[huntId].text;
+
+function syncClock() {
+  const now = performance.now();
+  if (document.hidden || hintDialog.open) pausedAt ??= now;
+  else if (pausedAt !== null) {
+    startedAt += now - pausedAt;
+    pausedAt = null;
+  }
+}
+document.addEventListener('visibilitychange', syncClock);
+hintDialog.addEventListener('close', syncClock);
+
+function message(text) {
+  clearTimeout(messageTimer);
+  feedback.textContent = text;
+  messageTimer = setTimeout(() => { feedback.textContent = ''; }, 1700);
+}
+
 let startPoint;
 let dragged = false;
 let scale = 1;
@@ -135,14 +157,14 @@ function updateStatus() {
     nextLink.href = mapLink.href;
     nextLink.textContent = '下一張 ' + mapLink.textContent;
   } else {
-    nextLink.href = '../?v=seoul';
+    nextLink.href = '../?v=party1';
     nextLink.textContent = '回首頁';
   }
 }
 
 function tick() {
   if (!completed && ready) {
-    drawTime = Math.floor((performance.now() - startedAt) / 1000);
+    drawTime = Math.floor(((pausedAt ?? performance.now()) - startedAt) / 1000);
   }
   $('elapsed').textContent = timeText(drawTime);
   hintButton.hidden = completed || drawTime < HINT_AFTER_SECONDS;
@@ -160,6 +182,8 @@ function showPhoto(photoDialog) {
     }
   }
   photoDialog.showModal();
+  photoDialog.scrollTop = 0;
+  syncClock();
 }
 
 function setView() {
@@ -216,19 +240,27 @@ function pointOf(event) {
   return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
 }
 
-function checkAnswer(x, y) {
+function checkAnswer(x, y, touch = false) {
   if (!ready || completed || missingTiles) return;
   const mapX = (x - left) / scale;
   const mapY = (y - offsetY) / scale;
   if (mapX < 0 || mapX > width || mapY < 0 || mapY > height) return;
   if (scale < fitScale * 1.35) {
     zoomTo(fitScale * 2.15, x, y);
-    feedback.textContent = '地圖已放大，請再點一次。';
+    message('已放大，再點一下角色！');
     return;
   }
-  const inTarget = Math.abs(mapX - target.x) <= target.w / 2 && Math.abs(mapY - target.y) <= target.h / 2;
+  const margin = touch ? 20 / scale : 0;
+  const inTarget = Math.abs(mapX - target.x) <= Math.max(target.w / 2, margin)
+    && Math.abs(mapY - target.y) <= Math.max(target.h / 2, margin);
   if (!inTarget) {
-    feedback.textContent = '再找找看。';
+    const ring = document.createElement('span');
+    ring.className = 'tap-ring';
+    ring.style.left = x + 'px';
+    ring.style.top = y + 'px';
+    viewport.append(ring);
+    setTimeout(() => ring.remove(), 480);
+    message('再找找看！');
     return;
   }
 
@@ -240,17 +272,20 @@ function checkAnswer(x, y) {
   try {
     localStorage.setItem(saveKey, String(best));
   } catch {
-    // The current game can finish even without browser storage.
+    BirthdayParkProgress.warnStorage();
   }
   updateStatus();
-  feedback.textContent = '找到了！';
+  message('找到了！');
   const marker = document.createElement('span');
   marker.className = 'found-marker';
   marker.style.cssText = 'left:' + (target.x - target.w / 2) + 'px;top:' + (target.y - target.h / 2)
     + 'px;width:' + target.w + 'px;height:' + target.h + 'px;';
   world.append(marker);
   $('found-message').textContent = (huntId === 'seoul' ? '獲得加碼星星 · ' : '') + '用時 ' + timeText(seconds);
-  showPhoto(dialog);
+  zoomTo(Math.max(scale, fitScale * 5), viewWidth / 2, viewHeight / 2,
+    left + target.x * scale, offsetY + target.y * scale);
+  // Let the release click land on the map before presenting any actions.
+  photoTimer = setTimeout(() => showPhoto(dialog), 700);
 }
 
 viewport.addEventListener('pointerdown', event => {
@@ -295,7 +330,7 @@ viewport.addEventListener('pointerup', event => {
   viewport.classList.remove('dragging');
   if (!dragged) {
     const { x, y } = pointOf(event);
-    checkAnswer(x, y);
+    checkAnswer(x, y, event.pointerType !== 'mouse');
   }
 });
 
@@ -337,6 +372,7 @@ retryButton.addEventListener('click', () => {
     location.reload();
     return;
   }
+  clearTimeout(photoTimer);
   world.querySelector('.found-marker')?.remove();
   completed = false;
   startedAt = performance.now();
@@ -345,20 +381,44 @@ retryButton.addEventListener('click', () => {
   resetView('initial');
 });
 $('keep-looking').addEventListener('click', () => dialog.close());
-hintButton.addEventListener('click', () => showPhoto(hintDialog));
+hintButton.addEventListener('click', () => {
+  const side = target.x < width / 2 ? '左' : '右';
+  const half = target.y < height / 2 ? '上' : '下';
+  $('clue').textContent = drawTime >= 60
+    ? '從全圖的' + side + half + '方找找看。' : '看看照片裡的衣服和動作，找找畫裡的我們。';
+  $('focus-area').hidden = drawTime < 90;
+  $('focus-area').textContent = drawTime >= 120 ? '帶我到他們身邊' : '縮小搜尋範圍';
+  showPhoto(hintDialog);
+});
+$('focus-area').addEventListener('click', () => {
+  hintDialog.close();
+  const closeUp = drawTime >= 120;
+  zoomTo(fitScale * (closeUp ? maxZoom : 4), viewWidth * (closeUp ? .5 : .35),
+    viewHeight * (closeUp ? .5 : .65), left + target.x * scale, offsetY + target.y * scale);
+});
 $('close-hint').addEventListener('click', () => hintDialog.close());
 
 world.style.width = width + 'px';
 world.style.height = height + 'px';
 let loaded = 0;
-for (const tile of tiles) {
+fitMap();
+function visibleTile(t) {
+  return left + t.x * scale < viewWidth && left + (t.x + t.w) * scale > 0
+    && offsetY + t.y * scale < viewHeight && offsetY + (t.y + t.h) * scale > 0;
+}
+for (const tile of [...tiles].sort((a, b) => Number(visibleTile(b)) - Number(visibleTile(a)))) {
   const picture = document.createElement('img');
+  picture.fetchPriority = visibleTile(tile) ? 'high' : 'low';
   picture.alt = '';
   picture.draggable = false;
   picture.style.cssText = 'left:' + tile.x + 'px;top:' + tile.y + 'px;width:' + tile.w + 'px;height:' + tile.h + 'px;';
   picture.addEventListener('load', () => {
-    if (++loaded === tiles.length) {
-      startedAt = performance.now();
+    loaded++;
+    if (!missingTiles) loadStatus.firstElementChild.textContent = '地圖載入中 ' + Math.round(100 * loaded / tiles.length) + '%';
+    if (loaded === tiles.length) {
+      pausedAt = null;
+      syncClock();
+      startedAt = pausedAt ?? performance.now();
       ready = true;
       viewport.setAttribute('aria-busy', 'false');
       loadStatus.replaceChildren();
@@ -381,7 +441,6 @@ for (const tile of tiles) {
   world.append(picture);
   picture.src = tile.src;
 }
-fitMap();
 new ResizeObserver(fitMap).observe(viewport);
 updateStatus();
 const mapNav = activeMap.parentElement;

@@ -126,3 +126,6 @@ dialog p { color: var(--muted); line-height: 1.5; }
   :is(button, .back-link, .park-exit, .hunt-continue, .hunt-exit, .hunt-maps a, .game-card, .album summary):active,
   .back-link:hover svg { transform: none !important; }
 }
+
+#save-warning { position: fixed; z-index: 50; inset: auto 0 12px; margin: auto; width: min(94%, 390px); background: #763524; color: white; font-size: .85rem; }
+dialog #save-warning { position: static; width: 100%; margin-top: 10px; }

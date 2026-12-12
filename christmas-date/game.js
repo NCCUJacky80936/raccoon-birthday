@@ -216,7 +216,56 @@ function stopPlayback() {
   active?.animations.forEach((animation) => animation.cancel());
 }
 
+const help = $("help");
+let replays = 0;
+let helpTimer;
+let extended = false;
+let resultTimer;
+
+// Each move costs one swipe, even when it breaks snow without moving.
+function solveFrom(currentLevel, start) {
+  const queue = [{ state: start, moves: [] }];
+  const seen = new Set([JSON.stringify(start)]);
+  for (let i = 0; i < queue.length; i++) {
+    const node = queue[i];
+    for (const direction of Object.keys(SLIDE_DIRECTIONS)) {
+      const next = resolveSlide(currentLevel, node.state, direction).state;
+      if (next === node.state) continue;
+      const key = JSON.stringify(next);
+      if (seen.has(key)) continue;
+      const moves = node.moves.concat(direction);
+      if (next.player === currentLevel.exit) return moves;
+      seen.add(key);
+      queue.push({ state: next, moves });
+    }
+  }
+  return null;
+}
+
+help.onclick = () => {
+  if (playback || state.player === level.exit) return;
+  const moves = solveFrom(level, state);
+  const arrow = { up: "↑", down: "↓", left: "←", right: "→" };
+  feedback.textContent = moves
+    ? "試試看 " + moves.slice(0, extended ? 3 : 1).map(d => arrow[d]).join("　")
+    : "這裡走不到出口，試著復原或重玩。";
+};
+
 function startLevel(index) {
+  clearTimeout(resultTimer);
+  if (!level || index !== levelIndex || state.player === level.exit) {
+    replays = 0;
+    extended = false;
+    clearTimeout(helpTimer);
+    helpTimer = setTimeout(() => {
+      extended = true;
+      help.textContent = "看三步";
+      help.classList.add("suggest");
+    }, 180000);
+  } else replays++;
+  help.hidden = false;
+  help.textContent = extended ? "看三步" : "提示";
+  help.classList.toggle("suggest", extended || replays >= 2);
   stopPlayback();
   swipe = null;
   if (arrived.open) arrived.close();
@@ -227,7 +276,8 @@ function startLevel(index) {
   $("level-number").textContent = index + 1;
   $("stage-title").textContent = level.name;
   $("minimum-moves").textContent = level.minimum;
-  feedback.textContent = "";
+  feedback.textContent = replays >= 2 ? "卡住了嗎？看提示也能拿印章！"
+    : index === 0 ? "滑向黑貓，碰到攤位或邊界才會停。" : "滑動棋盤，點下方圖示看玩法。";
   buildBoard();
   drawBoard();
   showLegend();
@@ -350,14 +400,18 @@ function goNext() {
 }
 
 function finishLevel() {
+  clearTimeout(helpTimer);
+  help.hidden = true;
   for (const index of loadProgress()) cleared.add(index);
   const hadStamp = earnedBirthdayStamp();
   const hadFinishedRoute = cleared.size === CHRISTMAS_LEVELS.length;
   cleared.add(levelIndex);
+  let saved = true;
   try {
     localStorage.setItem(dateKey, JSON.stringify([...cleared]));
   } catch {
-    // In-memory progress still works for the open tab.
+    saved = false;
+    BirthdayParkProgress.warnStorage();
   }
 
   const allCleared = cleared.size === CHRISTMAS_LEVELS.length;
@@ -369,17 +423,32 @@ function finishLevel() {
   if (levelIndex === 9) title = "星燈亮起來了！";
   if (finalLevel) title = "抵達終點！";
   if (allCleared && !hadFinishedRoute) title = CHRISTMAS_LEVELS.length + " 關全通過！";
-  else if (hasNewStamp && !reunion) title = "生日印章到手！";
+  else if (hasNewStamp && !reunion) title = "赴約成功！";
   $("result-title").textContent = title;
   $("result-message").textContent = "滑行 " + history.length + " 步 · 最少 " + level.minimum + " 步";
   $("result-stamp").hidden = !hasNewStamp;
+  const total = saved ? BirthdayParkProgress.stampCount() : 0;
+  $("result-stamp").textContent = ["進度尚未儲存", "第一枚生日印章到手！",
+    "再一枚就可以拆生日禮物了！", "三枚集滿了！可以拆生日禮物了！"][total];
+  const returnHome = hasNewStamp || allCleared;
+  $("home").classList.toggle("primary", returnHome);
+  $("home").textContent = hasNewStamp && total === 3 ? "回去拆禮物" : "回集章卡";
+  continueButton.classList.toggle("primary", !returnHome);
+  continueButton.autofocus = !returnHome;
+  $("home").autofocus = returnHome;
   advance.textContent = finalLevel ? "去第 " + (nextIndex() + 1) + " 關" : "下一關";
-  continueButton.textContent = advance.textContent;
+  continueButton.textContent = hasNewStamp && levelIndex === requiredDateLevels - 1 && !allCleared
+    ? "挑戰加碼關" : advance.textContent;
   feedback.textContent = title;
   drawBoard();
   showProgress();
   if (route.open) route.close();
-  arrived.showModal();
+  // Keep the release click of the last swipe away from the dialog buttons.
+  resultTimer = setTimeout(() => {
+    if (state.player !== level.exit) return;
+    if (route.open) route.close();
+    arrived.showModal();
+  }, 280);
 }
 
 directionButtons.forEach((button) => {

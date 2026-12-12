@@ -24,15 +24,11 @@
 .bonus-stars .is-earned { color: var(--accent); font-weight: 600; }
 .bonus-stars .is-earned .ui-icon { color: var(--accent); fill: currentColor; animation: earn-star 350ms var(--ease) both; }
 @keyframes earn-star { from { transform: scale(.74); } 50% { transform: scale(1.14); } to { transform: none; } }
-.stamp-main.is-unlocked { cursor: pointer; }
 .stamp-open { width: 100%; margin-top: 13px; display: flex; align-items: center; gap: 9px; padding: 8px 11px; text-align: left; font-size: .88rem; font-weight: 600; }
-.stamp-open .ui-icon:last-child { margin-inline-start: auto; }
-.bonus-open { margin-top: 10px; background: var(--paper); color: var(--accent); border-color: #3a4f462e; }
-@media (prefers-reduced-motion: no-preference) {
-  .stamp-main.is-unlocked { transition: transform 230ms cubic-bezier(.22, 1.28, .36, 1); }
-  .stamp-main.is-unlocked:active { transform: scale(.99); transition-duration: 85ms; }
-  .stamp-main .stamp-open:active { transform: none; }
-}
+.rewards { display: flex; align-items: end; gap: 7px; }
+.rewards .stamp-open { flex: 1; justify-content: center; }
+.reward-icon { width: 44px; height: 44px; padding: 0; border: 0; display: grid; place-items: center; background: var(--paper); color: var(--accent); }
+.reward-icon:hover { background: var(--stone); }
 .games { display: grid; gap: 9px; }
 .game-card { --press-scale: .985; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, 41%); min-height: 136px; gap: 9px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 17px; box-shadow: var(--shadow); text-decoration: none; }
 .game-state::before { transition: transform 190ms var(--ease); }
@@ -144,3 +140,26 @@
   .ticket-copy h2 { margin-top: 4px; }
   .ticket-copy p { margin-block: 5px; }
 }
+
+#stamp-guide { font-size: .75rem; color: #62675f; margin-inline: 10px auto; }
+.bonus-stars { grid-template-columns: auto auto auto; gap: 3px; }
+.bonus-stars li { gap: 3px; font-size: clamp(.69rem, 3.15vw, .76rem); }
+.game-card.is-complete .game-meta > :first-child { display: none; }
+.game-card.is-complete .game-details { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.game-card.is-complete .game-state::before { content: '✓'; width: auto; height: auto; background: none; color: var(--accent); }
+.confetti { position: fixed; top: -12px; width: 7px; height: 12px; pointer-events: none; z-index: 20; }
+#book form { position: sticky; top: 0; float: right; z-index: 1; }
+.dismiss { position: absolute; top: 2px; right: 2px; z-index: 1; }
+.dismiss button, #book form button { display: grid; place-items: center; padding: 0; width: 44px; height: 44px; border: 0; background: transparent; }
+.dismiss .ui-icon, #book form .ui-icon { width: 28px; height: 28px; padding: 4px; background: #fffc; border-radius: 50%; }
+#book h2 { font-size: 1.2rem; line-height: 44px; }
+#pages h3 { margin: 20px 0 9px; font-size: 1rem; color: var(--stamp); }
+#pages img { width: 100%; max-height: 52dvh; object-fit: contain; border-radius: 10px; background: var(--paper); }
+#pages p { white-space: pre-line; font-size: .91rem; line-height: 1.8; margin-top: 8px; color: var(--ink); }
+#pages .preview { height: 126px; }
+.portraits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.portraits img { aspect-ratio: 1; }
+.games { min-height: 284px; }
+@media (max-height: 730px) { .games { min-height: 236px; } }
+
+#pages .preview-date span { max-width: 116px; }

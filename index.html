@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F6F5F0">
   <title>浣熊學弟｜生日集章</title>
-  <link rel="stylesheet" href="park-shell.css?v=screen">
-  <link rel="stylesheet" href="park.css?v=heading-spacing">
-  <script defer src="park-progress.js?v=date18"></script>
-  <script defer src="park.js?v=telegram-pickup"></script>
+  <link rel="stylesheet" href="park-shell.css?v=party1">
+  <link rel="stylesheet" href="park.css?v=party1">
+  <script defer src="park-progress.js?v=party1"></script>
+  <script defer src="memories.js?v=party1"></script>
+  <script defer src="park.js?v=party1"></script>
 </head>
 <body class="app">
   <main class="park">
@@ -21,6 +22,7 @@
       <div class="stamp-main" id="stamp-main">
         <div class="stamp-heading">
           <h2 id="stamp-title">集章卡</h2>
+          <span id="stamp-guide">集滿三枚拆禮物</span>
           <span id="stamp-count" aria-live="polite">0 / 3</span>
         </div>
         <ol class="stamp-slots" aria-label="三枚通關印章">
@@ -28,35 +30,37 @@
           <li id="seal-wally" title="通過全部 5 張主線地圖"><span class="seal-number">02</span><svg class="seal-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><circle cx="36" cy="36" r="27"/><text x="36" y="40">CLEAR</text></svg></li>
           <li id="seal-date" title="通過第 1–18 關"><span class="seal-number">03</span><svg class="seal-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><circle cx="36" cy="36" r="27"/><text x="36" y="40">CLEAR</text></svg></li>
         </ol>
+        <div class="rewards">
         <button class="primary stamp-open" type="button" id="reveal-gift" aria-haspopup="dialog" aria-controls="gift-dialog" hidden>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13m0-13C6 7 6 3.5 8.6 3.5 10 3.5 12 7 12 7Zm0 0c6 0 6-3.5 3.4-3.5C14 3.5 12 7 12 7Z"/></svg>
           開啟生日禮物
-          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
         </button>
+        <button type="button" class="reward-icon" id="open-book" aria-label="回憶相簿" title="回憶相簿" aria-haspopup="dialog" aria-controls="book" hidden>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 17 4-4 4 4 5-6 5 5"/></svg>
+        </button>
+        <button type="button" class="reward-icon" id="reveal-bonus" aria-haspopup="dialog" aria-controls="bonus-dialog" title="德國一餐兌換券" aria-label="領取德國一餐兌換券" hidden>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v4a2.5 2.5 0 0 0 0 5v4H3v-4a2.5 2.5 0 0 0 0-5zM15 6v2m0 3v2m0 3v2"/></svg>
+        </button>
+        </div>
       </div>
       <ul class="bonus-stars" aria-label="全收集星星">
         <li id="star-merge" title="解鎖全部 10 個造型">
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.9 5.9 6.5 1-4.7 4.5 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.5 6.5-1z"/></svg>
-          <span>合成機全收集</span><span class="sr-only" id="star-merge-status">尚未獲得星星</span>
+          <span>造型全收集</span><span class="sr-only" id="star-merge-status">尚未獲得星星</span>
         </li>
         <li id="star-date" title="通過全部 30 關">
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.9 5.9 6.5 1-4.7 4.5 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.5 6.5-1z"/></svg>
-          <span>聖誕約會全破</span><span class="sr-only" id="star-date-status">尚未獲得星星</span>
+          <span>約會全破</span><span class="sr-only" id="star-date-status">尚未獲得星星</span>
         </li>
         <li id="star-seoul" title="景福宮韓服加碼地圖：0 / 1" aria-label="景福宮韓服加碼地圖，0 / 1，尚未獲得星星">
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.9 5.9 6.5 1-4.7 4.5 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.5 6.5-1z"/></svg>
-          <span id="star-seoul-label">景福宮加碼 0 / 1</span><span class="sr-only" id="star-seoul-status">尚未獲得星星</span>
+          <span id="star-seoul-label">景福宮</span><span class="sr-only" id="star-seoul-status">尚未獲得星星</span>
         </li>
       </ul>
-      <button class="stamp-open bonus-open" type="button" id="reveal-bonus" aria-haspopup="dialog" aria-controls="bonus-dialog" aria-label="集滿 3 顆星，領取德國免費一餐兌換券" hidden>
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v3a2.5 2.5 0 0 0 0 5v3H4v-3a2.5 2.5 0 0 0 0-5zM15 7v2m0 2v2m0 2v2"/></svg>
-        領取德國一餐兌換券
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-      </button>
     </section>
 
     <nav class="games" aria-label="小遊戲">
-      <a class="game-card" id="merge-card" href="merge/?v=stars" aria-labelledby="merge-title" aria-describedby="merge-goal merge-status merge-bonus">
+      <a class="game-card" id="merge-card" href="merge/?v=party1" aria-labelledby="merge-title" aria-describedby="merge-goal merge-status merge-bonus">
         <div class="game-body">
           <span class="game-number" aria-hidden="true">01</span>
           <h2 id="merge-title">浣熊合成機</h2>
@@ -67,7 +71,7 @@
         </div>
         <div class="preview preview-mystery" aria-hidden="true"><span class="mystery-silhouette"></span><span class="mystery-question">?</span></div>
       </a>
-      <a class="game-card" id="wally-card" href="wally/?v=seoul" aria-labelledby="wally-title" aria-describedby="wally-goal wally-status">
+      <a class="game-card" id="wally-card" href="wally/?v=party1" aria-labelledby="wally-title" aria-describedby="wally-goal wally-status">
         <div class="game-body">
           <span class="game-number" aria-hidden="true">02</span>
           <h2 id="wally-title">尋找 Wally</h2>
@@ -75,7 +79,7 @@
         </div>
         <div class="preview"><img src="wally/map/shifen-detail/tile-19.webp" alt="" width="640" height="640"></div>
       </a>
-      <a class="game-card" id="date-card" href="christmas-date/?v=date18" aria-labelledby="date-title" aria-describedby="date-goal date-status date-bonus">
+      <a class="game-card" id="date-card" href="christmas-date/?v=party1" aria-labelledby="date-title" aria-describedby="date-goal date-status date-bonus">
         <div class="game-body">
           <span class="game-number" aria-hidden="true">03</span>
           <h2 id="date-title">黑貓與浣熊的<br>聖誕約會</h2>
@@ -91,6 +95,7 @@
 
   <dialog id="gift-dialog" class="gift-dialog" aria-labelledby="gift-name"></dialog>
   <template id="gift-ticket">
+    <form method="dialog" class="dismiss"><button aria-label="關閉禮物"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form>
     <div class="ticket-art">
       <svg class="product-line" viewBox="0 0 150 114" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="33" y="8" width="84" height="96" rx="12"/><path d="M34 54h82M41 14h68M46 104v3m58-3v3"/><circle cx="75" cy="34" r="9"/><rect x="45" y="61" width="60" height="30" rx="5"/><rect x="71" y="54" width="8" height="37" rx="3"/></svg>
       <a class="product-photo" href="https://www.mi.com/tw/product/mijia-smart-steam-air-fryer-7l/" target="_blank" rel="noopener noreferrer" aria-label="在新分頁查看小米官方商品">
@@ -119,6 +124,11 @@
       <p>三顆星集滿了。在德國，這餐我請。</p>
       <form method="dialog"><button class="primary" autofocus>收下兌換券</button></form>
     </div>
+  </dialog>
+  <dialog id="book" aria-labelledby="book-title">
+    <form method="dialog"><button aria-label="關閉相簿"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form>
+    <h2 id="book-title">我們的回憶相簿</h2>
+    <div id="pages"></div>
   </dialog>
 </body>
 </html>
