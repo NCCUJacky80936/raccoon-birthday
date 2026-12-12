@@ -16,12 +16,13 @@
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const shelves = [...park.querySelectorAll('.stamp-card, .game-card')].map(element => ({ element }));
   // The same grains stay in the globe for the entire visit.
-  const flakes = Array.from({ length: 320 }, (_, i) => ({
+  const flakes = Array.from({ length: 360 }, (_, i) => ({
     r: 1.65 + Math.random() * 1.15, phase: Math.random() * Math.PI * 2,
     delay: i / 90, vx: 0, vy: 0, spin: Math.random() * 2 - 1,
   }));
   let width, height, frame, last, carry = 0, clock = 0, quiet = 0;
-  let tilt = 0, gravity = 0, drag, messageTimer, paused = true;
+  let tiltX = 0, tiltY = 1, gravityX = 0, gravityY = 1;
+  let drag, messageTimer, paused = true;
   const step = 1 / 90;
   const buckets = new Map();
   const surface = document.createElement('canvas');
@@ -76,19 +77,22 @@
     wake();
   }
 
+  // Soft snow absorbs slow contacts and barely rebounds even after a shake.
+  const rebound = speed => speed > 55 ? Math.min(speed * .035, 10) : 0;
+
   // Resolve a disc against the full rounded rectangle, including its underside.
   function constrain(f) {
     if (f.x < f.r || f.x > width - f.r) {
       f.x = clamp(f.x, f.r, width - f.r);
-      f.vx *= -.42;
+      f.vx = f.x === f.r ? rebound(-f.vx) : -rebound(f.vx);
     }
     if (f.y < f.r) {
       f.y = f.r;
-      f.vy = Math.abs(f.vy) * .32;
+      f.vy = rebound(-f.vy);
     }
     if (f.y > height - f.r) {
       f.y = height - f.r;
-      f.vy = -Math.abs(f.vy) * .1;
+      f.vy = -rebound(f.vy);
       f.vx *= .94;
     }
     for (const s of shelves) {
@@ -114,10 +118,10 @@
         f.y += ny * (nearest + f.r);
       }
       const impact = Math.min(0, f.vx * nx + f.vy * ny);
-      const bounce = impact < -55 ? 1.22 : 1;
-      f.vx -= nx * impact * bounce;
-      f.vy -= ny * impact * bounce;
-      if (ny < -.98) f.vx *= Math.abs(gravity) < .04 ? .68 : .96;
+      const impulse = rebound(-impact) - impact;
+      f.vx += nx * impulse;
+      f.vy += ny * impulse;
+      if (Math.abs(ny) > .98) f.vx *= Math.abs(gravityX) < .04 ? .68 : .96;
     }
   }
 
@@ -143,7 +147,8 @@
 
   function advance(dt) {
     clock += dt;
-    gravity += (tilt - gravity) * .12;
+    gravityX += (tiltX - gravityX) * .12;
+    gravityY += (tiltY - gravityY) * .12;
     let active = false;
     for (const f of flakes) {
       if (f.delay > 0) {
@@ -155,10 +160,10 @@
       f.previousX = f.x;
       const airborne = Math.min(1, Math.abs(f.vy) / 85);
       const flutter = Math.sin(f.phase + clock * 3.2) * 55 * airborne;
-      f.vx += (gravity * 825 + flutter) * dt;
-      f.vy += 420 * dt;
+      f.vx += (gravityX * 825 + flutter) * dt;
+      f.vy += gravityY * 420 * dt;
       // Small crystals settle more slowly. A strong throw briefly overcomes drag.
-      const drag = 1 / (1 + dt * (f.vy > 0 ? 6 / f.r : 1.45));
+      const drag = 1 / (1 + dt * (f.vy * gravityY >= 0 ? 6 / f.r : 1.45));
       f.vx *= drag;
       f.vy *= drag;
       // Substep a fast throw so it cannot jump across a corner.
@@ -189,7 +194,7 @@
     for (const f of flakes) {
       // Static friction keeps a settled heap from slowly squeezing itself
       // off the ends. A real tilt releases the grains again.
-      if (Math.abs(gravity) < .04 && Math.abs(f.vx) < 22 && Math.abs(f.vy) < 18) {
+      if (Math.abs(gravityX) < .04 && Math.abs(f.vx) < 22 && Math.abs(f.vy) < 18) {
         f.vx *= .25;
         // Packed snow resists small sideways contact corrections too.
         if (Math.abs(f.y - f.previous) < .15) {
@@ -236,9 +241,9 @@
     }
     layer.putImageData(pixels, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    ctx.shadowColor = '#6595a88c';
-    ctx.shadowBlur = 3;
-    ctx.shadowOffsetY = 1.5;
+    ctx.shadowColor = '#527e91a3';
+    ctx.shadowBlur = 3.5;
+    ctx.shadowOffsetY = 2;
     ctx.drawImage(surface, 0, 0, width, height);
   }
 
@@ -326,11 +331,19 @@
     if (paused || !Number.isFinite(beta) || !Number.isFinite(gamma)) return;
     clearTimeout(watchdog);
     const rad = Math.PI / 180, angle = screenAngle();
-    const lateral = Math.cos(angle) * Math.sin(gamma * rad) * Math.cos(beta * rad)
-      + Math.sin(angle) * Math.sin(beta * rad);
-    const next = Math.sign(lateral) * clamp((Math.abs(lateral) - .055) * 2.6, 0, 1);
-    if (Math.abs(next - tilt) > .018 || (next === 0 && tilt)) {
-      tilt = next;
+    // Project gravity onto the screen axes, including landscape rotation.
+    const right = Math.sin(gamma * rad) * Math.cos(beta * rad);
+    const down = Math.sin(beta * rad);
+    const lateral = Math.cos(angle) * right + Math.sin(angle) * down;
+    const vertical = Math.cos(angle) * down - Math.sin(angle) * right;
+    const x = Math.sign(lateral) * clamp((Math.abs(lateral) - .055) * 2.6, 0, 1);
+    // Keep the initial fall on a level table. Once tilted, either end can be downhill.
+    const levelBias = .32 * clamp(1 - Math.abs(vertical) / .07, 0, 1);
+    const y = clamp(vertical * 2.5 + levelBias, -1, 1);
+    if (Math.abs(x - tiltX) > .018 || Math.abs(y - tiltY) > .018 ||
+        (!x && tiltX) || (!y && tiltY)) {
+      tiltX = x;
+      tiltY = y;
       wake();
     }
   }
@@ -362,13 +375,17 @@
   function setTilt(on) {
     clearTimeout(watchdog);
     enabled = on;
-    tilt = 0;
+    tiltX = 0;
+    tiltY = 1;
     baseline = null;
     toggle.setAttribute('aria-pressed', String(on));
     toggle.textContent = on ? '關閉感測' : '搖動玩雪';
     window.removeEventListener('deviceorientation', orient);
     window.removeEventListener('devicemotion', shake);
-    if (!on) return;
+    if (!on) {
+      wake();
+      return;
+    }
     window.addEventListener('deviceorientation', orient);
     window.addEventListener('devicemotion', shake);
     watchdog = setTimeout(() => {
