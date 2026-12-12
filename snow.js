@@ -21,6 +21,9 @@
     r: 1.65 + Math.random() * 1.15, phase: Math.random() * Math.PI * 2,
     delay: 4 * i / snowCount, vx: 0, vy: 0, spin: Math.random() * 2 - 1,
   }));
+  // These flakes share the same collisions and motion as the rest of the snow.
+  const glitter = flakes.filter((_, i) => i % 24 === 9);
+  const sparkle = new Path2D('M0 -1 Q.1 -.1 .85 0 Q.1 .1 0 1 Q-.1 .1 -.85 0 Q-.1 -.1 0 -1Z');
   let width, height, frame, last, carry = 0, clock = 0, quiet = 0;
   let tiltX = 0, tiltY = 1, gravityX = 0, gravityY = 1;
   let drag, messageTimer, paused = true;
@@ -248,6 +251,26 @@
     ctx.shadowBlur = 3.5;
     ctx.shadowOffsetY = 2;
     ctx.drawImage(surface, 0, 0, width, height);
+    for (const [i, f] of glitter.entries()) {
+      if (f.delay > 0) continue;
+      const motion = clamp((Math.hypot(f.vx, f.vy) - 12) / 55, 0, 1);
+      const flash = motion * (.5 + .5 * Math.sin(clock * 4 + f.phase)) ** 4;
+      const size = f.r * 1.15 + motion + flash * 3;
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.phase * .45);
+      ctx.scale(size, size);
+      ctx.shadowOffsetY = 0;
+      ctx.shadowBlur = 1 + flash * 3;
+      ctx.shadowColor = i % 2 ? '#94b3ce' : '#f6c458';
+      ctx.fillStyle = i % 2 ? '#a5bfd4' : '#edb846';
+      ctx.globalAlpha = .68 + motion * .32;
+      ctx.fill(sparkle);
+      ctx.fillStyle = '#fff';
+      ctx.scale(.38 + flash * .38, .38 + flash * .38);
+      ctx.fill(sparkle);
+      ctx.restore();
+    }
   }
 
   function animate(now) {
