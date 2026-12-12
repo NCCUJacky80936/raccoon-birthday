@@ -373,7 +373,7 @@ function render() {
   ctx.strokeStyle = '#1f212015';
   ctx.lineWidth = 2;
   ctx.strokeRect(LEFT_WALL, DANGER_LINE, RIGHT_WALL - LEFT_WALL, FLOOR - DANGER_LINE);
-  const dangerColor = '#a65442';
+  const dangerColor = '#b13d32';
   ctx.strokeStyle = dangerColor;
   ctx.lineWidth = 1;
   ctx.setLineDash([6, 6]);
@@ -390,7 +390,7 @@ function render() {
   }
 
   if (!ended) {
-    ctx.strokeStyle = '#3a4f4660';
+    ctx.strokeStyle = '#35704460';
     ctx.setLineDash([4, 7]);
     ctx.beginPath();
     ctx.moveTo(aim, dropY + PIECES[current].top + PIECES[current].h + 4);
@@ -405,8 +405,8 @@ function render() {
     const progress = effect.age / 0.68;
     ctx.save();
     ctx.globalAlpha = 1 - progress;
-    ctx.strokeStyle = '#3a4f4660';
-    ctx.fillStyle = '#3a4f46';
+    ctx.strokeStyle = '#35704460';
+    ctx.fillStyle = '#357044';
     ctx.lineWidth = 2;
     if (!reducedMotion) {
       ctx.beginPath();

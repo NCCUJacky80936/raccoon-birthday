@@ -2,18 +2,19 @@
 
 :root {
   color-scheme: light;
-  --paper: #f6f5f0;
+  --paper: #f8f9f7;
   --surface: #fff;
-  --stone: #efece6;
-  --ink: #1f2120;
-  --muted: #767874;
-  --accent: #3a4f46;
-  --stamp: #a65442;
-  --line: rgba(31, 33, 32, .08);
-  --shadow: 0 4px 20px rgba(31, 33, 32, .04);
+  --stone: #eff1ee;
+  --highlight: #bde699;
+  --ink: #202421;
+  --muted: #606661;
+  --accent: #386543;
+  --stamp: #47774b;
+  --line: rgba(52, 86, 51, .10);
+  --shadow: 0 6px 21px rgba(36, 47, 36, .04);
   --sans: "Noto Sans TC", "Source Han Sans TC", "PingFang TC", system-ui, sans-serif;
   --ease: cubic-bezier(.22, 1, .36, 1);
-  background: #eae8e1;
+  background: #eff1ee;
   color: var(--ink);
   font-family: var(--sans);
 }
@@ -23,7 +24,7 @@ body.app { max-inline-size: 430px; min-block-size: 100dvh; margin: 0 auto; backg
 body.app main { min-inline-size: 0; }
 h1, h2, p { margin: 0; }
 a { color: inherit; }
-button { font: inherit; color: var(--ink); border: 1px solid var(--line); background: var(--surface); min-block-size: 44px; padding: 6px 12px; border-radius: 11px; cursor: pointer; touch-action: manipulation; }
+button { font: inherit; color: var(--ink); border: 1px solid var(--line); background: var(--surface); min-block-size: 44px; padding: 6px 12px; border-radius: 17px; cursor: pointer; touch-action: manipulation; }
 button:disabled { opacity: .48; cursor: default; }
 :is(button, .back-link, .park-exit, .hunt-continue, .hunt-exit, .hunt-maps a, .game-card, .album summary) {
   transition: transform 230ms cubic-bezier(.22, 1.28, .36, 1), background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
@@ -47,8 +48,9 @@ button:disabled { opacity: .48; cursor: default; }
   gap: 7px;
   min-block-size: 63px;
   padding: 8px 14px;
-  background: var(--paper);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
 .back-link {
   inline-size: 44px;
@@ -67,10 +69,10 @@ button:disabled { opacity: .48; cursor: default; }
 }
 .game-title { min-inline-size: 0; font: 600 clamp(.98rem, 4vw, 1.24rem)/1.25 var(--sans); text-align: center; text-wrap: balance; }
 .game-status { display: grid; place-items: center; justify-self: end; min-inline-size: 43px; min-block-size: 30px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--accent); padding-inline: 5px; font-size: .73rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.game-status.is-complete { border-color: #a6544250; color: var(--stamp); }
+.game-status.is-complete { border-color: #47774b50; color: var(--stamp); }
 .ui-icon { inline-size: 20px; block-size: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-dialog { width: min(394px, calc(100% - 28px)); max-height: calc(100dvh - 24px); padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
-dialog::backdrop { background: rgba(31,33,32,.32); }
+dialog { width: min(394px, calc(100% - 28px)); max-height: calc(100dvh - 24px); padding: 20px; border: 1px solid var(--line); border-radius: 29px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(25,41,33,.32); }
 dialog { --dialog-offset: 10px; --dialog-scale: .985; --dialog-in: 255ms; --dialog-out: 160ms; }
 dialog[open] { animation: park-dialog-enter var(--dialog-in) var(--ease) both; }
 @keyframes park-dialog-enter {
@@ -89,7 +91,7 @@ dialog[open] { animation: park-dialog-enter var(--dialog-in) var(--ease) both; }
     background-color: transparent;
     transition: background-color 175ms var(--ease), overlay 175ms allow-discrete, display 175ms allow-discrete;
   }
-  dialog[open]::backdrop { background-color: rgba(31,33,32,.32); }
+  dialog[open]::backdrop { background-color: rgba(25,41,33,.32); }
   dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
   @starting-style {
     dialog[open] { opacity: 0; transform: translateY(var(--dialog-offset)) scale(var(--dialog-scale)); }
@@ -98,7 +100,7 @@ dialog[open] { animation: park-dialog-enter var(--dialog-in) var(--ease) both; }
 }
 dialog h2 { font: 600 1.4rem/1.35 var(--sans); }
 dialog p { color: var(--muted); line-height: 1.5; }
-.primary, dialog .primary { background: var(--accent); color: var(--surface); border-color: transparent; }
+.primary, dialog .primary { background: var(--accent); border-radius: 999px; color: var(--surface); border-color: transparent; }
 .park-exit { min-height: 44px; display: inline-flex; align-items: center; padding-inline: 8px; text-underline-offset: .24em; font-size: .87rem; }
 #main-content, main :is(button, a, [tabindex]) { scroll-margin-block: 70px 10px; }
 @media (max-width: 640px), (max-width: 1024px) and (max-height: 540px) and (orientation: landscape) {

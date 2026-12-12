@@ -31,8 +31,8 @@
 
 .hunt-maps a:hover { background: var(--stone); }
 .hunt-maps a[aria-current="page"] {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--accent);
+  background: var(--accent);
   color: var(--surface);
 }
 
@@ -60,7 +60,7 @@
   grid-template-areas: "toolbar" "map";
   padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 23px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
@@ -81,7 +81,7 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0 7px;
-  border-radius: 6px;
+  border-radius: 16px;
   font-size: .78rem;
   white-space: nowrap;
 }
@@ -115,7 +115,7 @@
   isolation: isolate;
   height: clamp(280px, calc(100dvh - 194px), 580px);
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: 17px;
   background: var(--stone);
   touch-action: none;
   cursor: grab;
@@ -157,7 +157,7 @@
   display: inline-block;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 16px;
   background: var(--surface);
   color: var(--ink);
   font-size: .86rem;
@@ -214,7 +214,7 @@
   max-width: 100%;
   max-height: max(120px, calc(100dvh - 240px));
   margin-inline: auto;
-  border-radius: 5px;
+  border-radius: 17px;
   object-fit: contain;
 }
 
@@ -239,7 +239,7 @@
   align-items: center;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 16px;
   color: var(--ink);
   text-align: center;
   text-decoration: none;
@@ -351,10 +351,10 @@
 
 .map-shell { grid-template-areas: "mission" "toolbar" "map"; grid-template-rows: auto auto minmax(0, 1fr); }
 .mission { grid-area: mission; font-size: .82rem; padding: 3px 4px 8px; line-height: 1.5; }
-#map-instructions { font-size: .74rem; color: #595f59; }
+#map-instructions { font-size: .74rem; color: #48594e; }
 #memory-note { white-space: pre-line; font-size: .92rem; color: var(--ink); line-height: 1.7; margin-block: 12px 16px; }
 #found img { max-height: clamp(110px, 100dvh - 345px, 430px); }
-#feedback:not(:empty) { position: absolute; z-index: 2; bottom: 10px; left: 50%; transform: translateX(-50%); color: white; background: #233d32ed; border-radius: 20px; font-size: .82rem; padding: 6px 12px; white-space: nowrap; pointer-events: none; }
+#feedback:not(:empty) { position: absolute; z-index: 2; bottom: 10px; left: 50%; transform: translateX(-50%); color: white; background: #244e39ef; border-radius: 20px; font-size: .82rem; padding: 6px 12px; white-space: nowrap; pointer-events: none; }
 .tap-ring { position: absolute; z-index: 1; pointer-events: none; width: 36px; height: 36px; border: 2px solid white; box-shadow: 0 0 0 2px var(--stamp); border-radius: 50%; transform: translate(-50%, -50%); }
 #focus-area { margin-block-end: 6px; }
 .hunt-dialog-actions { position: sticky; bottom: -1px; padding-block: 4px; background: var(--surface); }

@@ -3,18 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F6F5F0">
+  <meta name="theme-color" content="#e2f1ed">
   <title>浣熊學弟｜生日集章</title>
-  <link rel="stylesheet" href="park-shell.css?v=party1">
-  <link rel="stylesheet" href="park.css?v=party1">
-  <script defer src="park-progress.js?v=party1"></script>
-  <script defer src="memories.js?v=party1"></script>
-  <script defer src="park.js?v=party1"></script>
+  <link rel="stylesheet" href="park-shell.css?v=leaf2">
+  <link rel="stylesheet" href="park.css?v=drift1">
+  <script defer src="park-progress.js?v=leaf2"></script>
+  <script defer src="memories.js?v=leaf2"></script>
+  <script defer src="park.js?v=drift1"></script>
+  <script defer src="snow.js?v=drift1"></script>
 </head>
 <body class="app">
   <main class="park">
     <header class="birthday-heading">
-      <time datetime="12-17">12.17</time>
+      <svg class="fairy-lights" aria-hidden="true" viewBox="0 0 174 32">
+        <path d="M1 1Q39 29 85 6Q130 31 173 1" stroke="#698876" stroke-width="1.3" fill="none"/>
+        <g stroke="#668472" stroke-width="2">
+          <path d="M16 10v5m25-1v6m27-7v5m34-4v5m26-2v5m27-11v5"/>
+        </g>
+        <g fill="#ffc252">
+          <ellipse cx="16" cy="18" rx="3.3" ry="4.3"/>
+          <ellipse cx="41" cy="23" rx="3.3" ry="4.3" fill="#e47663"/>
+          <ellipse cx="68" cy="21" rx="3.3" ry="4.3"/>
+          <ellipse cx="102" cy="22" rx="3.3" ry="4.3" fill="#76ae86"/>
+          <ellipse cx="128" cy="25" rx="3.3" ry="4.3"/>
+          <ellipse cx="155" cy="19" rx="3.3" ry="4.3" fill="#e47663"/>
+        </g>
+      </svg>
+      <button class="fir" type="button" aria-label="搖一搖聖誕樹，加點雪">
+      <svg aria-hidden="true" viewBox="0 0 84 100">
+        <ellipse cx="42" cy="94" rx="40" ry="5" fill="#fff"/>
+        <rect x="37" y="79" width="10" height="16" rx="2" fill="#956f4e"/>
+        <path d="M42 34Q30 56 7 78Q3 83 11 85Q42 91 73 85Q81 83 77 78Q54 56 42 34" fill="#28654c"/>
+        <path d="M42 25Q32 42 16 60Q11 67 21 68Q42 73 63 68Q73 67 68 60Q52 42 42 25" fill="#488760"/>
+        <path d="M42 8Q37 22 23 40Q19 46 27 47Q42 51 57 47Q65 46 61 40Q47 22 42 8" fill="#67a276"/>
+        <path d="M42 12Q37 23 31 30Q36 32 41 28Q46 34 54 32Z M18 58Q31 64 42 60Q35 68 17 65Q13 63 18 58 M49 80Q64 82 73 74Q83 83 70 84Q53 85 49 80" fill="#fff"/>
+        <path d="m42 0 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#f3b83d"/>
+        <g fill="#ffda76"><circle cx="34" cy="39" r="3"/><circle cx="53" cy="57" r="3"/><circle cx="29" cy="76" r="3"/></g>
+        <g fill="#f38a73"><circle cx="48" cy="36" r="3"/><circle cx="35" cy="54" r="3"/><circle cx="47" cy="74" r="3"/></g>
+      </svg>
+      </button>
+      <div class="winter-tools">
+        <time datetime="12-17">12.17</time>
+        <button id="tilt-snow" type="button" aria-pressed="false" hidden>傾斜玩雪</button>
+      </div>
+      <span id="snow-note" role="status"></span>
       <h1><span lang="en">Happy Birthday,</span><br>浣熊學弟</h1>
     </header>
 
@@ -60,7 +92,7 @@
     </section>
 
     <nav class="games" aria-label="小遊戲">
-      <a class="game-card" id="merge-card" href="merge/?v=party1" aria-labelledby="merge-title" aria-describedby="merge-goal merge-status merge-bonus">
+      <a class="game-card" id="merge-card" href="merge/?v=leaf2" aria-labelledby="merge-title" aria-describedby="merge-goal merge-status merge-bonus">
         <div class="game-body">
           <span class="game-number" aria-hidden="true">01</span>
           <h2 id="merge-title">浣熊合成機</h2>
@@ -71,7 +103,7 @@
         </div>
         <div class="preview preview-mystery" aria-hidden="true"><span class="mystery-silhouette"></span><span class="mystery-question">?</span></div>
       </a>
-      <a class="game-card" id="wally-card" href="wally/?v=party1" aria-labelledby="wally-title" aria-describedby="wally-goal wally-status">
+      <a class="game-card" id="wally-card" href="wally/?v=leaf2" aria-labelledby="wally-title" aria-describedby="wally-goal wally-status">
         <div class="game-body">
           <span class="game-number" aria-hidden="true">02</span>
           <h2 id="wally-title">尋找 Wally</h2>
@@ -79,7 +111,7 @@
         </div>
         <div class="preview"><img src="wally/map/shifen-detail/tile-19.webp" alt="" width="640" height="640"></div>
       </a>
-      <a class="game-card" id="date-card" href="christmas-date/?v=party1" aria-labelledby="date-title" aria-describedby="date-goal date-status date-bonus">
+      <a class="game-card" id="date-card" href="christmas-date/?v=leaf2" aria-labelledby="date-title" aria-describedby="date-goal date-status date-bonus">
         <div class="game-body">
           <span class="game-number" aria-hidden="true">03</span>
           <h2 id="date-title">黑貓與浣熊的<br>聖誕約會</h2>
@@ -93,6 +125,14 @@
     </nav>
   </main>
 
+  <dialog id="snow-invite" aria-labelledby="snow-title">
+    <h2 id="snow-title">開啟傾斜玩雪？</h2>
+    <p>左右傾斜手機，卡片上的積雪就會跟著滑動。隨時可以在日期旁關閉。</p>
+    <form method="dialog">
+      <button value="skip">先不用</button>
+      <button type="button" class="primary" id="snow-allow">開啟</button>
+    </form>
+  </dialog>
   <dialog id="gift-dialog" class="gift-dialog" aria-labelledby="gift-name"></dialog>
   <template id="gift-ticket">
     <form method="dialog" class="dismiss"><button aria-label="關閉禮物"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form>
@@ -105,10 +145,10 @@
     <div class="ticket-copy">
       <span class="ticket-number">NO. 001</span>
       <h2 id="gift-name">小米蒸汽氣炸鍋</h2>
-      <p>祝寶寶生日快樂，未來在學校可以過得順順利利開開心心！</p>
+      <p class="birthday-wish">祝寶寶生日快樂，未來在學校可以順順利利開開心心！</p>
       <p class="pickup">禮物在遠哥那邊，再聯絡他領取吧。</p>
       <a class="product-link" href="https://www.mi.com/tw/product/mijia-smart-steam-air-fryer-7l/" target="_blank" rel="noopener noreferrer">小米官方商品頁<span class="sr-only">（新分頁）</span></a>
-      <form method="dialog"><button class="primary" id="open-telegram" aria-label="現在就去密遠哥（開啟 Telegram）" autofocus>現在就去密遠哥</button></form>
+      <form method="dialog"><button class="primary" id="open-telegram" aria-label="現在就去密遠哥（開啟 Telegram）">現在就去密遠哥</button></form>
     </div>
   </template>
   <dialog id="bonus-dialog" class="gift-dialog meal-ticket" aria-labelledby="bonus-name">

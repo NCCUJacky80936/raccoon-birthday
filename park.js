@@ -29,8 +29,8 @@ function updatePark() {
   $("merge-bonus").textContent = mergeRemaining ? `加碼・造型 ${mergeCollectionSize - mergeRemaining} / 10` : `${mergeCollectionSize} 個造型全解鎖`;
   $("date-bonus").textContent = dateRemaining ? `加碼・${dateClears.size} / ${dateLevelCount}` : `${dateLevelCount} 關全破`;
   $("wally-card").href = found && pendingMaps.length
-    ? "wally/?map=" + pendingMaps[0][0] + "&v=party1"
-    : "wally/?v=party1";
+    ? "wally/?map=" + pendingMaps[0][0] + "&v=leaf2"
+    : "wally/?v=leaf2";
 
   for (const [game, lit] of Object.entries(lights)) {
     $(game + "-card").classList.toggle("is-complete", lit);
@@ -106,7 +106,7 @@ function celebrate() {
     const bit = document.createElement('i');
     bit.className = 'confetti';
     bit.style.left = Math.random() * 98 + '%';
-    bit.style.background = ['#af6650', '#edbf62', '#50806c'][i % 3];
+    bit.style.background = ['#86b779', '#c7ddb2', '#86c853'][i % 3];
     document.body.append(bit);
     bit.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(95dvh) rotate(600deg)', opacity: 0 }],
       { delay: 650 + Math.random() * 350, duration: 1500, fill: 'both' }).onfinish = () => bit.remove();
