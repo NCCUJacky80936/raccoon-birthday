@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#e2f1ed">
   <title>浣熊學弟｜生日集章</title>
   <link rel="stylesheet" href="park-shell.css?v=leaf2">
-  <link rel="stylesheet" href="park.css?v=drift1">
+  <link rel="stylesheet" href="park.css?v=globe2">
   <script defer src="park-progress.js?v=leaf2"></script>
   <script defer src="memories.js?v=leaf2"></script>
   <script defer src="park.js?v=drift1"></script>
-  <script defer src="snow.js?v=drift1"></script>
+  <script defer src="snow.js?v=globe2"></script>
 </head>
 <body class="app">
   <main class="park">
@@ -29,7 +29,7 @@
           <ellipse cx="155" cy="19" rx="3.3" ry="4.3" fill="#e47663"/>
         </g>
       </svg>
-      <button class="fir" type="button" aria-label="搖一搖聖誕樹，加點雪">
+      <button class="fir" type="button" aria-label="搖一搖雪花球">
       <svg aria-hidden="true" viewBox="0 0 84 100">
         <ellipse cx="42" cy="94" rx="40" ry="5" fill="#fff"/>
         <rect x="37" y="79" width="10" height="16" rx="2" fill="#956f4e"/>
@@ -44,7 +44,7 @@
       </button>
       <div class="winter-tools">
         <time datetime="12-17">12.17</time>
-        <button id="tilt-snow" type="button" aria-pressed="false" hidden>傾斜玩雪</button>
+        <button id="tilt-snow" type="button" aria-pressed="false" hidden>搖動玩雪</button>
       </div>
       <span id="snow-note" role="status"></span>
       <h1><span lang="en">Happy Birthday,</span><br>浣熊學弟</h1>
@@ -126,8 +126,9 @@
   </main>
 
   <dialog id="snow-invite" aria-labelledby="snow-title">
-    <h2 id="snow-title">開啟傾斜玩雪？</h2>
-    <p>左右傾斜手機，卡片上的積雪就會跟著滑動。隨時可以在日期旁關閉。</p>
+    <h2 id="snow-title">把手機變成雪花球？</h2>
+    <p>輕輕搖一下，讓雪花飛起來。左右傾斜，看雪從卡片邊緣滑落。隨時能在日期旁關閉感測。</p>
+    <p>不開感測，也可以點聖誕樹玩雪。</p>
     <form method="dialog">
       <button value="skip">先不用</button>
       <button type="button" class="primary" id="snow-allow">開啟</button>

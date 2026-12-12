@@ -14,135 +14,272 @@
   park.append(canvas);
   const ctx = canvas.getContext('2d');
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
-  const cards = [...park.querySelectorAll('.stamp-card, .game-card')].map(element => ({
-    element, grains: [], depths: new Float32Array(65), offset: 0, speed: 0,
+  const shelves = [...park.querySelectorAll('.stamp-card, .game-card')].map(element => ({ element }));
+  // The same grains stay in the globe for the entire visit.
+  const flakes = Array.from({ length: 320 }, (_, i) => ({
+    r: 1.65 + Math.random() * 1.15, phase: Math.random() * Math.PI * 2,
+    delay: i / 90, vx: 0, vy: 0, spin: Math.random() * 2 - 1,
   }));
-  const flakes = [];
-  let width, height, frame, last = 0, budget = 0, burst = 0;
-  let tilt = 0, push = 0, drag, messageTimer;
+  let width, height, frame, last, carry = 0, clock = 0, quiet = 0;
+  let tilt = 0, gravity = 0, drag, messageTimer, paused = true;
+  const step = 1 / 90;
+  const buckets = new Map();
+  const surface = document.createElement('canvas');
+  const layer = surface.getContext('2d');
+  const cell = 1.5;
+  let density, pixels;
 
   function layout() {
     const bounds = park.getBoundingClientRect();
     const ratio = Math.min(2, devicePixelRatio);
+    const oldW = width, oldH = height;
     width = bounds.width;
     height = bounds.height;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    for (const card of cards) {
-      const box = card.element.getBoundingClientRect();
-      card.left = box.left - bounds.left + 21;
-      card.span = box.width - 42;
-      card.top = box.top - bounds.top;
+    surface.width = Math.ceil(width / cell);
+    surface.height = Math.ceil(height / cell);
+    density = new Float32Array(surface.width * surface.height);
+    pixels = layer.createImageData(surface.width, surface.height);
+    // Keep settled grains attached to their ledge through a viewport reflow.
+    const anchors = flakes.map(f => oldW && shelves.find(s =>
+      f.x >= s.left && f.x <= s.right && f.y <= s.top && s.top - f.y < 44
+      && Math.abs(f.vy) < 28));
+    for (const s of shelves) {
+      const box = s.element.getBoundingClientRect();
+      s.before = { left: s.left, right: s.right, top: s.top };
+      s.left = box.left - bounds.left;
+      s.right = box.right - bounds.left;
+      s.top = box.top - bounds.top;
+      s.bottom = box.bottom - bounds.top;
+      s.radius = Math.min(parseFloat(getComputedStyle(s.element).borderTopLeftRadius), box.height / 2);
     }
-    if (reduced.matches) paint();
+    const first = shelves[0];
+    for (const [i, f] of flakes.entries()) {
+      const ledge = anchors[i];
+      if (!oldW || f.delay > 0) {
+        f.x = first.left + 49 + Math.random() * (first.right - first.left - 98);
+        f.y = f.r;
+      } else if (ledge) {
+        const old = ledge.before;
+        const fraction = (f.x - old.left) / (old.right - old.left);
+        f.x = ledge.left + fraction * (ledge.right - ledge.left);
+        f.y = Math.max(f.r, ledge.top - (old.top - f.y));
+      } else {
+        f.x = clamp(f.x * width / oldW, f.r, width - f.r);
+        f.y = clamp(f.y * height / oldH, f.r, height - f.r);
+      }
+    }
+    for (const f of flakes) constrain(f);
+    paint();
+    wake();
   }
 
-  // Flakes at different depths pass in front of nearer edges until they
-  // intersect their own ledge. Tilt never changes the path through the air.
-  function spawn() {
-    const ledge = cards[Math.floor(Math.random() * cards.length)];
-    flakes.push({
-      ledge, x: Math.random() * .94 + .03, y: -4,
-      radius: 1.4 + Math.random() * 1.7, phase: Math.random() * Math.PI * 2,
-      speed: 65 + Math.random() * 56,
-    });
+  // Resolve a disc against the full rounded rectangle, including its underside.
+  function constrain(f) {
+    if (f.x < f.r || f.x > width - f.r) {
+      f.x = clamp(f.x, f.r, width - f.r);
+      f.vx *= -.42;
+    }
+    if (f.y < f.r) {
+      f.y = f.r;
+      f.vy = Math.abs(f.vy) * .32;
+    }
+    if (f.y > height - f.r) {
+      f.y = height - f.r;
+      f.vy = -Math.abs(f.vy) * .1;
+      f.vx *= .94;
+    }
+    for (const s of shelves) {
+      if (f.x + f.r <= s.left || f.x - f.r >= s.right ||
+          f.y + f.r <= s.top || f.y - f.r >= s.bottom) continue;
+      const r = s.radius;
+      let nx = f.x - clamp(f.x, s.left + r, s.right - r);
+      let ny = f.y - clamp(f.y, s.top + r, s.bottom - r);
+      const dist = Math.sqrt(nx * nx + ny * ny);
+      if (dist >= r + f.r) continue;
+      if (dist > 0) {
+        nx /= dist;
+        ny /= dist;
+        f.x += nx * (r + f.r - dist);
+        f.y += ny * (r + f.r - dist);
+      } else {
+        // A reflow can place a particle deep inside a resized card.
+        const nearest = Math.min(f.x - s.left, s.right - f.x, f.y - s.top, s.bottom - f.y);
+        if (nearest === f.y - s.top) ny = -1;
+        else if (nearest === s.bottom - f.y) ny = 1;
+        else nx = nearest === f.x - s.left ? -1 : 1;
+        f.x += nx * (nearest + f.r);
+        f.y += ny * (nearest + f.r);
+      }
+      const impact = Math.min(0, f.vx * nx + f.vy * ny);
+      const bounce = impact < -55 ? 1.22 : 1;
+      f.vx -= nx * impact * bounce;
+      f.vy -= ny * impact * bounce;
+      if (ny < -.98) f.vx *= Math.abs(gravity) < .04 ? .68 : .96;
+    }
   }
 
-  function deposit(card, x, size) {
-    if (card.grains.length >= 56) return;
-    const restX = (x - Math.max(0, card.offset)) / (1 - Math.abs(card.offset));
-    card.grains.push({ x: clamp(restX, 0, 1), size });
+  function separate(a, b) {
+    const dx = a.x - b.x, dy = a.y - b.y;
+    const min = a.r + b.r;
+    const squared = dx * dx + dy * dy;
+    if (squared >= min * min) return;
+    const distance = Math.sqrt(squared) || .001;
+    const nx = dx / distance, ny = dy / distance;
+    const share = b.r ** 2 / (a.r ** 2 + b.r ** 2);
+    const overlap = min - distance;
+    a.x += nx * overlap * share;
+    a.y += ny * overlap * share;
+    b.x -= nx * overlap * (1 - share);
+    b.y -= ny * overlap * (1 - share);
+    const hit = Math.min(0, (a.vx - b.vx) * nx + (a.vy - b.vy) * ny);
+    a.vx -= hit * nx * share;
+    a.vy -= hit * ny * share;
+    b.vx += hit * nx * (1 - share);
+    b.vy += hit * ny * (1 - share);
   }
 
   function advance(dt) {
-    budget += dt * (burst > 0 ? 22 : 6);
-    burst -= dt;
-    while (budget >= 1) {
-      budget--;
-      spawn();
-    }
-    for (let i = flakes.length - 1; i >= 0; i--) {
-      const f = flakes[i], c = f.ledge;
-      f.y += f.speed * dt;
-      f.x += Math.sin(f.phase + f.y * .024) * dt * .044;
-      const x = clamp(f.x, 0, 1);
-      if (f.y + f.radius >= c.top - c.depths[Math.round(x * 64)]) {
-        deposit(c, x, f.radius);
-        flakes.splice(i, 1);
-      }
-    }
-    push *= Math.exp(-3.2 * dt);
-    for (const c of cards) {
-      // Damped motion lets snow carry a little momentum when the phone stops.
-      const target = clamp(tilt * .36 + push, -.43, .43);
-      c.speed += ((target - c.offset) * 42 - c.speed * 9) * dt;
-      c.offset = clamp(c.offset + c.speed * dt, -.46, .46);
-    }
-  }
-
-  function ridge(c) {
-    const d = c.depths;
-    d.fill(0);
-    for (const grain of c.grains) {
-      // Compress toward the downhill end without piling outside the card.
-      const center = 64 * (grain.x * (1 - Math.abs(c.offset)) + Math.max(0, c.offset));
-      for (let j = Math.max(0, Math.floor(center) - 3); j <= Math.min(64, center + 3); j++) {
-        const weight = Math.max(0, 1 - ((j - center) / 3) ** 2);
-        d[j] += grain.size * weight * weight;
-      }
-    }
-    const cap = clamp(height / 110, 4, 8);
-    const step = c.span / 64;
-    ctx.beginPath();
-    ctx.moveTo(c.left, c.top);
-    for (let j = 0; j <= 64; j++) {
-      d[j] = cap * (1 - Math.exp(-d[j] / cap)) * Math.min(1, j / 2, (64 - j) / 2);
-      const x = c.left + j * step;
-      ctx.quadraticCurveTo(x - step, c.top - (d[j-1] || 0), x - step / 2, c.top - (d[j] + (d[j-1] || 0)) / 2);
-    }
-    for (let j = 64; j >= 0; j--) {
-      ctx.lineTo(c.left + j * step, c.top + d[j] * .53);
-    }
-    ctx.closePath();
-    ctx.shadowColor = '#799eaa99';
-    ctx.shadowBlur = 3;
-    ctx.shadowOffsetY = 2;
-    ctx.fillStyle = '#fff';
-    ctx.fill();
-    ctx.shadowColor = 'transparent';
-  }
-
-  function paint() {
-    ctx.clearRect(0, 0, width, height);
-    for (const c of cards) if (c.grains.length) ridge(c);
+    clock += dt;
+    gravity += (tilt - gravity) * .12;
+    let active = false;
     for (const f of flakes) {
-      const x = f.ledge.left + clamp(f.x, 0, 1) * f.ledge.span;
-      ctx.beginPath();
-      ctx.arc(x, f.y, f.radius, 0, Math.PI * 2);
-      ctx.fillStyle = f.y < cards[0].top ? '#fff' : '#f5fbffbe';
-      ctx.fill();
-      ctx.lineWidth = .7;
-      ctx.strokeStyle = '#9ebeca70';
-      ctx.stroke();
+      if (f.delay > 0) {
+        f.delay -= dt;
+        active = true;
+        if (f.delay > 0) continue;
+      }
+      f.previous = f.y;
+      f.previousX = f.x;
+      const airborne = Math.min(1, Math.abs(f.vy) / 85);
+      const flutter = Math.sin(f.phase + clock * 3.2) * 55 * airborne;
+      f.vx += (gravity * 825 + flutter) * dt;
+      f.vy += 420 * dt;
+      // Small crystals settle more slowly. A strong throw briefly overcomes drag.
+      const drag = 1 / (1 + dt * (f.vy > 0 ? 6 / f.r : 1.45));
+      f.vx *= drag;
+      f.vy *= drag;
+      // Substep a fast throw so it cannot jump across a corner.
+      const moves = Math.ceil(Math.max(Math.abs(f.vx), Math.abs(f.vy)) * dt / 4) || 1;
+      for (let n = 0; n < moves; n++) {
+        f.x += f.vx * dt / moves;
+        f.y += f.vy * dt / moves;
+        constrain(f);
+      }
+      f.phase += f.spin * dt * airborne;
     }
+    // Local contact passes let the grains pile, roll and spill over the ends.
+    for (let pass = 0; pass < 3; pass++) {
+      buckets.clear();
+      for (const f of flakes) {
+        if (f.delay > 0) continue;
+        const key = Math.floor(f.x / 6) + Math.floor(f.y / 6) * 512;
+        for (let row = key - 512; row <= key + 512; row += 512) {
+          for (let j = row - 1; j <= row + 1; j++) {
+            for (let b = buckets.get(j); b; b = b.next) separate(f, b);
+          }
+        }
+        f.next = buckets.get(key);
+        buckets.set(key, f);
+      }
+      for (const f of flakes) if (f.delay <= 0) constrain(f);
+    }
+    for (const f of flakes) {
+      // Static friction keeps a settled heap from slowly squeezing itself
+      // off the ends. A real tilt releases the grains again.
+      if (Math.abs(gravity) < .04 && Math.abs(f.vx) < 22 && Math.abs(f.vy) < 18) {
+        f.vx *= .25;
+        // Packed snow resists small sideways contact corrections too.
+        if (Math.abs(f.y - f.previous) < .15) {
+          f.x += (f.previousX - f.x) * .94;
+          constrain(f);
+        }
+      }
+      if (Math.abs(f.vx) > 8 || Math.abs(f.y - f.previous) > .14) active = true;
+    }
+    quiet = active ? 0 : quiet + dt;
+  }
+
+  // Sum smooth kernels, then shade the outside contour of the combined bank.
+  // Wide kernels at rest blend neighboring grains into one soft surface.
+  function paint() {
+    const w = surface.width, h = surface.height;
+    density.fill(0);
+    for (const f of flakes) {
+      if (f.delay > 0) continue;
+      const x = f.x / cell, y = f.y / cell;
+      const still = clamp(1 - Math.abs(f.vy) / 125, 0, 1);
+      const reach = (f.r * 1.9 + still * 7) / cell;
+      const inv = 1 / (reach * reach);
+      const strength = 1.55 - still * .87;
+      const x0 = Math.max(0, Math.ceil(x - reach)), x1 = Math.min(w - 1, x + reach);
+      const y0 = Math.max(0, Math.ceil(y - reach)), y1 = Math.min(h - 1, y + reach);
+      for (let j = y0; j <= y1; j++) {
+        const row = 1 - (j - y) ** 2 * inv;
+        for (let i = x0; i <= x1; i++) {
+          const weight = row - (i - x) ** 2 * inv;
+          if (weight > 0) density[j * w + i] += weight * weight * strength;
+        }
+      }
+    }
+    const data = pixels.data;
+    for (let i = 0; i < density.length; i++) {
+      const a = density[i], p = i * 4;
+      if (a < .35) { data[p + 3] = 0; continue; }
+      const shade = clamp(((density[i - w] || 0) - (density[i + w] || 0)) * .4, 0, 1);
+      data[p] = 255 - 39 * shade;
+      data[p + 1] = 255 - 19 * shade;
+      data[p + 2] = 255 - 10 * shade;
+      data[p + 3] = (a - .35) * 790;
+    }
+    layer.putImageData(pixels, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.shadowColor = '#6595a88c';
+    ctx.shadowBlur = 3;
+    ctx.shadowOffsetY = 1.5;
+    ctx.drawImage(surface, 0, 0, width, height);
   }
 
   function animate(now) {
-    frame = requestAnimationFrame(animate);
-    if (now - last < 31) return;
-    advance(Math.min(.05, (now - last) / 1000));
+    frame = null;
+    carry += Math.min(.055, (now - last) / 1000);
     last = now;
+    while (carry >= step) {
+      advance(step);
+      carry -= step;
+    }
     paint();
+    if (quiet < .65) frame = requestAnimationFrame(animate);
+  }
+  function wake() {
+    quiet = 0;
+    if (paused || frame != null) return;
+    if (reduced.matches) {
+      paint();
+      return;
+    }
+    last = performance.now();
+    frame = requestAnimationFrame(animate);
   }
   function sync() {
     cancelAnimationFrame(frame);
-    if (document.hidden || document.querySelector('dialog[open]')) return;
-    last = performance.now();
-    if (reduced.matches) {
-      flakes.length = 0;
-      paint();
-    } else frame = requestAnimationFrame(animate);
+    frame = null;
+    paused = document.hidden || !!document.querySelector('dialog[open]');
+    if (!paused) wake();
+  }
+
+  function toss(strength, direction = 0) {
+    if (paused || reduced.matches) return;
+    for (const f of flakes) {
+      f.delay = 0;
+      const impulse = strength * (.42 + Math.random() * .85);
+      f.vx = clamp(.25 * f.vx + (direction * 370 + (Math.random() - .5) * 1260) * impulse, -1100, 1100);
+      const lift = 270 + f.y * .83 + Math.random() * 1100;
+      f.vy = clamp(.18 * f.vy - lift * impulse, -2250, 250);
+    }
+    wake();
   }
 
   function say(text) {
@@ -151,78 +288,111 @@
     messageTimer = setTimeout(() => { note.textContent = ''; }, 2500);
   }
   tree.onclick = () => {
-    if (reduced.matches) {
-      for (const card of cards) for (let j = 0; j < 5; j++) deposit(card, Math.random(), 3);
-      paint();
-      return;
-    }
-    burst = 1.4;
+    if (reduced.matches) return;
+    toss(1);
     tree.querySelector('svg').animate([0, -9, 7, -4, 0].map(a => ({ transform: 'rotate(' + a + 'deg)' })), { duration: 460 });
   };
+
+  // A swipe on the title works even without sensor access.
   header.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.target.closest('button')) return;
     header.setPointerCapture(e.pointerId);
-    drag = e.clientX;
+    drag = { x: e.clientX, y: e.clientY, time: e.timeStamp };
   });
-  header.addEventListener('pointermove', e => {
-    if (drag == null || !header.hasPointerCapture(e.pointerId)) return;
-    push = clamp(push + (e.clientX - drag) / 100, -.8, .8);
-    drag = e.clientX;
-    if (reduced.matches) {
-      for (const c of cards) c.offset = clamp(push, -.42, .42);
-      paint();
-    }
+  header.addEventListener('pointerup', e => {
+    if (!drag || !header.hasPointerCapture(e.pointerId)) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    const length = Math.hypot(dx, dy);
+    if (length > 15) toss(clamp(length / Math.max(70, e.timeStamp - drag.time) * 1.7, .45, 1.35), dx / length);
+    drag = null;
   });
   header.addEventListener('lostpointercapture', () => { drag = null; });
 
-  // Remember consent only in this tab. Never store orientation samples.
-  const key = 'birthday-snow-tilt';
-  const sensor = window.DeviceOrientationEvent;
-  let enabled = false, watchdog, choice;
+  const key = 'birthday-globe-motion';
+  const orientation = window.DeviceOrientationEvent;
+  const motion = window.DeviceMotionEvent;
+  let enabled = false, watchdog, choice, lastPulse = -Infinity, baseline;
   try { choice = sessionStorage.getItem(key); } catch {}
   function remember(value) {
     choice = value;
     try { sessionStorage.setItem(key, value); } catch {}
   }
+  function screenAngle() {
+    const degrees = screen.orientation?.angle ?? window.orientation ?? 0;
+    if (innerHeight > innerWidth && Math.abs(degrees) % 180 === 90) return 0;
+    return degrees * Math.PI / 180;
+  }
   function orient({ beta, gamma }) {
-    if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
+    if (paused || !Number.isFinite(beta) || !Number.isFinite(gamma)) return;
     clearTimeout(watchdog);
-    const rad = Math.PI / 180;
-    // Some mobile WebViews report the host display's rotation in portrait.
-    const rotation = screen.orientation?.angle ?? window.orientation ?? 0;
-    const portrait = window.innerHeight > window.innerWidth;
-    const angle = portrait && Math.abs(rotation) % 180 === 90 ? 0 : rotation * rad;
-    const gravity = Math.cos(angle) * Math.sin(gamma * rad) * Math.cos(beta * rad)
+    const rad = Math.PI / 180, angle = screenAngle();
+    const lateral = Math.cos(angle) * Math.sin(gamma * rad) * Math.cos(beta * rad)
       + Math.sin(angle) * Math.sin(beta * rad);
-    tilt = Math.abs(gravity) < .04 ? 0 : clamp(gravity * 3, -1, 1);
+    const next = Math.sign(lateral) * clamp((Math.abs(lateral) - .055) * 2.6, 0, 1);
+    if (Math.abs(next - tilt) > .018 || (next === 0 && tilt)) {
+      tilt = next;
+      wake();
+    }
+  }
+
+  function shake(event) {
+    if (paused) return;
+    let a = event.acceleration;
+    if (!Number.isFinite(a?.x)) {
+      // Remove the slowly changing gravity component when only raw data exists.
+      const raw = event.accelerationIncludingGravity;
+      if (!Number.isFinite(raw?.x)) return;
+      baseline ??= { x: raw.x, y: raw.y, z: raw.z };
+      a = {};
+      for (const axis of ['x', 'y', 'z']) {
+        baseline[axis] += (raw[axis] - baseline[axis]) * .18;
+        a[axis] = raw[axis] - baseline[axis];
+      }
+    }
+    if (![a.x, a.y, a.z].every(Number.isFinite)) return;
+    clearTimeout(watchdog);
+    const force = Math.hypot(a.x, a.y, a.z);
+    const now = performance.now();
+    if (force < 4.5 || now - lastPulse < 190) return;
+    lastPulse = now;
+    const angle = screenAngle();
+    const side = (-a.x * Math.cos(angle) + a.y * Math.sin(angle)) / force;
+    toss(clamp(force / 11, .52, 1.4), side);
   }
   function setTilt(on) {
     clearTimeout(watchdog);
     enabled = on;
     tilt = 0;
+    baseline = null;
     toggle.setAttribute('aria-pressed', String(on));
-    toggle.textContent = on ? '關閉傾斜' : '傾斜玩雪';
+    toggle.textContent = on ? '關閉感測' : '搖動玩雪';
     window.removeEventListener('deviceorientation', orient);
+    window.removeEventListener('devicemotion', shake);
     if (!on) return;
     window.addEventListener('deviceorientation', orient);
+    window.addEventListener('devicemotion', shake);
     watchdog = setTimeout(() => {
       remember('off');
       setTilt(false);
-      say('沒收到感測訊號，左右滑動標題也能玩雪');
-    }, 4000);
+      say('沒收到感測訊號，點聖誕樹也能搖雪');
+    }, 5000);
   }
   async function enable() {
     invite.close();
     toggle.disabled = true;
     try {
-      if (sensor.requestPermission && await sensor.requestPermission() !== 'granted') {
-        say('未開啟感測，左右滑動標題也能玩雪');
+      // Both requests must start in the same user gesture on iOS.
+      const requests = [motion, orientation].filter(api => api?.requestPermission);
+      const grants = await Promise.all(requests.map(api => api.requestPermission()));
+      if (grants.some(value => value !== 'granted')) {
+        say('未開啟感測，點聖誕樹也能搖雪');
         return;
       }
+      if (reduced.matches) return;
       remember('on');
       setTilt(true);
     } catch {
-      say('無法開啟感測，試試左右滑動標題');
+      say('無法開啟感測，試試點聖誕樹');
     } finally { toggle.disabled = false; }
   }
   toggle.onclick = () => {
@@ -233,7 +403,8 @@
   document.getElementById('snow-allow').onclick = enable;
   function setup() {
     const touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window || matchMedia('(pointer: coarse)').matches;
-    const available = !!sensor && isSecureContext && (touch || !!sensor.requestPermission) && !reduced.matches;
+    const available = !!(motion || orientation) && isSecureContext && (touch || !!motion?.requestPermission || !!orientation?.requestPermission) && !reduced.matches;
+    tree.disabled = reduced.matches;
     toggle.hidden = !available;
     setTilt(available && choice === 'on');
     if (available && !choice && !document.querySelector('dialog[open]')) {
@@ -244,7 +415,7 @@
     sync();
   }
   const observer = new ResizeObserver(layout);
-  for (const el of [park, header, ...cards.map(c => c.element)]) observer.observe(el);
+  for (const el of [park, header, ...shelves.map(c => c.element)]) observer.observe(el);
   new MutationObserver(sync).observe(park.parentElement, { subtree: true, attributeFilter: ['open'] });
   document.addEventListener('visibilitychange', sync);
   reduced.addEventListener('change', setup);
