@@ -16,9 +16,10 @@
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const shelves = [...park.querySelectorAll('.stamp-card, .game-card')].map(element => ({ element }));
   // The same grains stay in the globe for the entire visit.
-  const flakes = Array.from({ length: 360 }, (_, i) => ({
+  const snowCount = 420;
+  const flakes = Array.from({ length: snowCount }, (_, i) => ({
     r: 1.65 + Math.random() * 1.15, phase: Math.random() * Math.PI * 2,
-    delay: i / 90, vx: 0, vy: 0, spin: Math.random() * 2 - 1,
+    delay: 4 * i / snowCount, vx: 0, vy: 0, spin: Math.random() * 2 - 1,
   }));
   let width, height, frame, last, carry = 0, clock = 0, quiet = 0;
   let tiltX = 0, tiltY = 1, gravityX = 0, gravityY = 1;
@@ -158,14 +159,16 @@
       }
       f.previous = f.y;
       f.previousX = f.x;
-      const airborne = Math.min(1, Math.abs(f.vy) / 85);
-      const flutter = Math.sin(f.phase + clock * 3.2) * 55 * airborne;
+      const airborne = Math.min(1, Math.abs(f.vy) / 75);
+      const flutter = Math.sin(f.phase + clock * 2.45) * 92 * airborne;
       f.vx += (gravityX * 825 + flutter) * dt;
       f.vy += gravityY * 420 * dt;
       // Small crystals settle more slowly. A strong throw briefly overcomes drag.
-      const drag = 1 / (1 + dt * (f.vy * gravityY >= 0 ? 6 / f.r : 1.45));
-      f.vx *= drag;
-      f.vy *= drag;
+      const drag = f.vy * gravityY >= 0 ? 6 / f.r : 1.45;
+      // Cushion only the descent, preserving upward throws and tilt response.
+      const cushion = f.vy > 0 && gravityY > 0 ? 1.65 * airborne : 0;
+      f.vx /= 1 + dt * drag;
+      f.vy /= 1 + dt * (drag + cushion);
       // Substep a fast throw so it cannot jump across a corner.
       const moves = Math.ceil(Math.max(Math.abs(f.vx), Math.abs(f.vy)) * dt / 4) || 1;
       for (let n = 0; n < moves; n++) {
@@ -173,7 +176,7 @@
         f.y += f.vy * dt / moves;
         constrain(f);
       }
-      f.phase += f.spin * dt * airborne;
+      f.phase += f.spin * .65 * dt * airborne;
     }
     // Local contact passes let the grains pile, roll and spill over the ends.
     for (let pass = 0; pass < 3; pass++) {
