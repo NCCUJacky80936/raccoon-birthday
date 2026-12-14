@@ -70,6 +70,10 @@ button:disabled { opacity: .48; cursor: default; }
 .game-title { min-inline-size: 0; font: 600 clamp(.98rem, 4vw, 1.24rem)/1.25 var(--sans); text-align: center; text-wrap: balance; }
 .game-status { display: grid; place-items: center; justify-self: end; min-inline-size: 43px; min-block-size: 30px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--accent); padding-inline: 5px; font-size: .73rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .game-status.is-complete { border-color: #47774b50; color: var(--stamp); }
+.game-header.plain-progress { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+.plain-progress .game-status { border: 0; background: none; padding: 0; color: var(--muted); }
+/* Keep the stamp announcement available to screen readers. */
+.plain-progress .game-status.is-complete { clip-path: inset(50%); }
 .ui-icon { inline-size: 20px; block-size: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 dialog { width: min(394px, calc(100% - 28px)); max-height: calc(100dvh - 24px); padding: 20px; border: 1px solid var(--line); border-radius: 29px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 dialog::backdrop { background: rgba(25,41,33,.32); }

@@ -19,7 +19,8 @@
   const snowCount = 420;
   const flakes = Array.from({ length: snowCount }, (_, i) => ({
     r: 1.65 + Math.random() * 1.15, phase: Math.random() * Math.PI * 2,
-    delay: 4 * i / snowCount, vx: 0, vy: 0, spin: Math.random() * 2 - 1,
+    resistance: 2 + Math.random() * 6,
+    delay: 8 * (i + Math.random()) / snowCount, vx: 0, vy: 0, spin: Math.random() * 2 - 1,
   }));
   // These flakes share the same collisions and motion as the rest of the snow.
   const glitter = flakes.filter((_, i) => i % 24 === 9);
@@ -162,14 +163,14 @@
       }
       f.previous = f.y;
       f.previousX = f.x;
-      const airborne = Math.min(1, Math.abs(f.vy) / 75);
+      const airborne = Math.min(1, Math.abs(f.vy) / 42);
       const flutter = Math.sin(f.phase + clock * 2.45) * 92 * airborne;
       f.vx += (gravityX * 825 + flutter) * dt;
       f.vy += gravityY * 420 * dt;
       // Small crystals settle more slowly. A strong throw briefly overcomes drag.
       const drag = f.vy * gravityY >= 0 ? 6 / f.r : 1.45;
       // Cushion only the descent, preserving upward throws and tilt response.
-      const cushion = f.vy > 0 && gravityY > 0 ? 1.65 * airborne : 0;
+      const cushion = f.vy > 0 && gravityY > 0 ? f.resistance * airborne * gravityY : 0;
       f.vx /= 1 + dt * drag;
       f.vy /= 1 + dt * (drag + cushion);
       // Substep a fast throw so it cannot jump across a corner.
@@ -218,8 +219,20 @@
   function paint() {
     const w = surface.width, h = surface.height;
     density.fill(0);
+    const crystals = new Path2D();
     for (const f of flakes) {
       if (f.delay > 0) continue;
+      // Keep drifting crystals separate until they settle into the snowbank.
+      if (Math.abs(f.y - f.previous) > .3 || (f.y < 2 * f.r && f.vy > 0)) {
+        const radius = f.r * 1.25;
+        for (let arm = 0; arm < 3; arm++) {
+          const angle = f.phase + arm * Math.PI / 3;
+          const dx = radius * Math.cos(angle), dy = radius * Math.sin(angle);
+          crystals.moveTo(f.x - dx, f.y - dy);
+          crystals.lineTo(f.x + dx, f.y + dy);
+        }
+        continue;
+      }
       const x = f.x / cell, y = f.y / cell;
       const still = clamp(1 - Math.abs(f.vy) / 125, 0, 1);
       const reach = (f.r * 1.9 + still * 7) / cell;
@@ -251,9 +264,19 @@
     ctx.shadowBlur = 3.5;
     ctx.shadowOffsetY = 2;
     ctx.drawImage(surface, 0, 0, width, height);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = '#7399ae52';
+    ctx.lineWidth = 1.75;
+    ctx.stroke(crystals);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.15;
+    ctx.stroke(crystals);
+    ctx.restore();
     for (const [i, f] of glitter.entries()) {
       if (f.delay > 0) continue;
-      const motion = clamp((Math.hypot(f.vx, f.vy) - 12) / 55, 0, 1);
+      const motion = f.previous == null ? 0 : clamp((Math.hypot(f.x - f.previousX, f.y - f.previous) / step - 12) / 55, 0, 1);
       const flash = motion * (.5 + .5 * Math.sin(clock * 4 + f.phase)) ** 4;
       const size = f.r * 1.15 + motion + flash * 3;
       ctx.save();
@@ -343,10 +366,18 @@
   const orientation = window.DeviceOrientationEvent;
   const motion = window.DeviceMotionEvent;
   let enabled = false, watchdog, choice, lastPulse = -Infinity, baseline;
-  try { choice = sessionStorage.getItem(key); } catch {}
+  function readChoice() {
+    try { choice = localStorage.getItem(key); } catch {}
+    if (!choice) {
+      try { choice = sessionStorage.getItem(key); } catch {}
+      if (choice) remember(choice);
+    }
+  }
+  readChoice();
   function remember(value) {
     choice = value;
-    try { sessionStorage.setItem(key, value); } catch {}
+    try { localStorage.setItem(key, value); }
+    catch { try { sessionStorage.setItem(key, value); } catch {} }
   }
   function screenAngle() {
     const degrees = screen.orientation?.angle ?? window.orientation ?? 0;
@@ -398,7 +429,7 @@
     const side = (-a.x * Math.cos(angle) + a.y * Math.sin(angle)) / force;
     toss(clamp(force / 11, .52, 1.4), side);
   }
-  function setTilt(on) {
+  function setTilt(on, silent = false) {
     clearTimeout(watchdog);
     enabled = on;
     tiltX = 0;
@@ -415,9 +446,8 @@
     window.addEventListener('deviceorientation', orient);
     window.addEventListener('devicemotion', shake);
     watchdog = setTimeout(() => {
-      remember('off');
       setTilt(false);
-      say('沒收到感測訊號，點聖誕樹也能搖雪');
+      if (!silent) say('沒收到感測訊號，點聖誕樹也能搖雪');
     }, 5000);
   }
   async function enable() {
@@ -449,7 +479,7 @@
     const available = !!(motion || orientation) && isSecureContext && (touch || !!motion?.requestPermission || !!orientation?.requestPermission) && !reduced.matches;
     tree.disabled = reduced.matches;
     toggle.hidden = !available;
-    setTilt(available && choice === 'on');
+    setTilt(available && choice === 'on', true);
     if (available && !choice && !document.querySelector('dialog[open]')) {
       remember('off');
       invite.showModal();
@@ -464,7 +494,7 @@
   reduced.addEventListener('change', setup);
   window.addEventListener('pageshow', e => {
     if (e.persisted) {
-      try { choice = sessionStorage.getItem(key); } catch {}
+      readChoice();
       setup();
     } else sync();
   });
