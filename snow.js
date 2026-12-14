@@ -16,25 +16,30 @@
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const shelves = [...park.querySelectorAll('.stamp-card, .game-card')].map(element => ({ element }));
   // The same grains stay in the globe for the entire visit.
-  const snowCount = 420;
-  const flakes = Array.from({ length: snowCount }, (_, i) => ({
-    r: 1.65 + Math.random() * 1.15, phase: Math.random() * Math.PI * 2,
-    resistance: 2 + Math.random() * 6,
-    delay: 8 * (i + Math.random()) / snowCount, vx: 0, vy: 0, spin: Math.random() * 2 - 1,
-  }));
-  // These flakes share the same collisions and motion as the rest of the snow.
-  const glitter = flakes.filter((_, i) => i % 24 === 9);
+  const mix = [
+    { count: 15, radius: 5.8, kind: 'large' },
+    { count: 30, radius: 4, kind: 'medium' },
+    { count: 18, radius: 2.5, kind: 'small' },
+    { count: 7, radius: 4, kind: 'glitter' },
+  ];
+  const flakes = mix.flatMap(({ count, radius, kind }) =>
+    Array.from({ length: count }, () => ({
+      kind, r: radius + Math.random(), phase: Math.random() * Math.PI * 2,
+      resistance: 2 + Math.random() * 6, vx: 0, vy: 0, spin: Math.random() * 2 - 1,
+    })));
+  // Stagger the four groups so sizes are mixed throughout the fall.
+  for (let i = flakes.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [flakes[i], flakes[j]] = [flakes[j], flakes[i]];
+  }
+  flakes.forEach((f, i) => { f.delay = 6 * (i + Math.random()) / flakes.length; });
+  const glitter = flakes.filter(f => f.kind === 'glitter');
   const sparkle = new Path2D('M0 -1 Q.1 -.1 .85 0 Q.1 .1 0 1 Q-.1 .1 -.85 0 Q-.1 -.1 0 -1Z');
   let width, height, frame, last, carry = 0, clock = 0, quiet = 0;
   let tiltX = 0, tiltY = 1, gravityX = 0, gravityY = 1;
   let drag, messageTimer, paused = true;
   const step = 1 / 90;
   const buckets = new Map();
-  const surface = document.createElement('canvas');
-  const layer = surface.getContext('2d');
-  const cell = 1.5;
-  let density, pixels;
-
   function layout() {
     const bounds = park.getBoundingClientRect();
     const ratio = Math.min(2, devicePixelRatio);
@@ -44,10 +49,6 @@
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    surface.width = Math.ceil(width / cell);
-    surface.height = Math.ceil(height / cell);
-    density = new Float32Array(surface.width * surface.height);
-    pixels = layer.createImageData(surface.width, surface.height);
     // Keep settled grains attached to their ledge through a viewport reflow.
     const anchors = flakes.map(f => oldW && shelves.find(s =>
       f.x >= s.left && f.x <= s.right && f.y <= s.top && s.top - f.y < 44
@@ -168,7 +169,7 @@
       f.vx += (gravityX * 825 + flutter) * dt;
       f.vy += gravityY * 420 * dt;
       // Small crystals settle more slowly. A strong throw briefly overcomes drag.
-      const drag = f.vy * gravityY >= 0 ? 6 / f.r : 1.45;
+      const drag = f.vy * gravityY >= 0 ? 14 / f.r : 1.45;
       // Cushion only the descent, preserving upward throws and tilt response.
       const cushion = f.vy > 0 && gravityY > 0 ? f.resistance * airborne * gravityY : 0;
       f.vx /= 1 + dt * drag;
@@ -187,7 +188,7 @@
       buckets.clear();
       for (const f of flakes) {
         if (f.delay > 0) continue;
-        const key = Math.floor(f.x / 6) + Math.floor(f.y / 6) * 512;
+        const key = Math.floor(f.x / 14) + Math.floor(f.y / 14) * 512;
         for (let row = key - 512; row <= key + 512; row += 512) {
           for (let j = row - 1; j <= row + 1; j++) {
             for (let b = buckets.get(j); b; b = b.next) separate(f, b);
@@ -214,71 +215,38 @@
     quiet = active ? 0 : quiet + dt;
   }
 
-  // Sum smooth kernels, then shade the outside contour of the combined bank.
-  // Wide kernels at rest blend neighboring grains into one soft surface.
+  // Render each crystal independently, including while resting on a ledge.
   function paint() {
-    const w = surface.width, h = surface.height;
-    density.fill(0);
+    ctx.clearRect(0, 0, width, height);
     const crystals = new Path2D();
     for (const f of flakes) {
-      if (f.delay > 0) continue;
-      // Keep drifting crystals separate until they settle into the snowbank.
-      if (Math.abs(f.y - f.previous) > .3 || (f.y < 2 * f.r && f.vy > 0)) {
-        const radius = f.r * 1.25;
-        for (let arm = 0; arm < 3; arm++) {
-          const angle = f.phase + arm * Math.PI / 3;
-          const dx = radius * Math.cos(angle), dy = radius * Math.sin(angle);
-          crystals.moveTo(f.x - dx, f.y - dy);
-          crystals.lineTo(f.x + dx, f.y + dy);
-        }
-        continue;
-      }
-      const x = f.x / cell, y = f.y / cell;
-      const still = clamp(1 - Math.abs(f.vy) / 125, 0, 1);
-      const reach = (f.r * 1.9 + still * 7) / cell;
-      const inv = 1 / (reach * reach);
-      const strength = 1.55 - still * .87;
-      const x0 = Math.max(0, Math.ceil(x - reach)), x1 = Math.min(w - 1, x + reach);
-      const y0 = Math.max(0, Math.ceil(y - reach)), y1 = Math.min(h - 1, y + reach);
-      for (let j = y0; j <= y1; j++) {
-        const row = 1 - (j - y) ** 2 * inv;
-        for (let i = x0; i <= x1; i++) {
-          const weight = row - (i - x) ** 2 * inv;
-          if (weight > 0) density[j * w + i] += weight * weight * strength;
+      if (f.delay > 0 || f.kind === 'glitter') continue;
+      for (let arm = 0; arm < 6; arm++) {
+        const angle = f.phase + arm * Math.PI / 3;
+        const dx = f.r * Math.cos(angle), dy = f.r * Math.sin(angle);
+        crystals.moveTo(f.x, f.y);
+        crystals.lineTo(f.x + dx, f.y + dy);
+        if (f.r < 5.2) continue;
+        for (const sign of [-1, 1]) {
+          crystals.moveTo(f.x + dx * .5, f.y + dy * .5);
+          crystals.lineTo(f.x + dx * .72 - sign * dy * .23, f.y + dy * .72 + sign * dx * .23);
         }
       }
     }
-    const data = pixels.data;
-    for (let i = 0; i < density.length; i++) {
-      const a = density[i], p = i * 4;
-      if (a < .35) { data[p + 3] = 0; continue; }
-      const shade = clamp(((density[i - w] || 0) - (density[i + w] || 0)) * .4, 0, 1);
-      data[p] = 255 - 39 * shade;
-      data[p + 1] = 255 - 19 * shade;
-      data[p + 2] = 255 - 10 * shade;
-      data[p + 3] = (a - .35) * 790;
-    }
-    layer.putImageData(pixels, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    ctx.shadowColor = '#527e91a3';
-    ctx.shadowBlur = 3.5;
-    ctx.shadowOffsetY = 2;
-    ctx.drawImage(surface, 0, 0, width, height);
     ctx.save();
     ctx.lineCap = 'round';
-    ctx.shadowColor = 'transparent';
     ctx.strokeStyle = '#7399ae52';
-    ctx.lineWidth = 1.75;
+    ctx.lineWidth = 2.2;
     ctx.stroke(crystals);
     ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 1.15;
+    ctx.lineWidth = 1.45;
     ctx.stroke(crystals);
     ctx.restore();
     for (const [i, f] of glitter.entries()) {
       if (f.delay > 0) continue;
       const motion = f.previous == null ? 0 : clamp((Math.hypot(f.x - f.previousX, f.y - f.previous) / step - 12) / 55, 0, 1);
       const flash = motion * (.5 + .5 * Math.sin(clock * 4 + f.phase)) ** 4;
-      const size = f.r * 1.15 + motion + flash * 3;
+      const size = f.r * .8 + motion + flash * 3;
       ctx.save();
       ctx.translate(f.x, f.y);
       ctx.rotate(f.phase * .45);
@@ -405,6 +373,30 @@
     }
   }
 
+  const shakeKey = 'birthday-globe-shakes-v1';
+  let shakes = 0, lastCounted = -Infinity, armed = true;
+  function restoreShakes() {
+    try {
+      const saved = Number(localStorage.getItem(shakeKey));
+      if (Number.isSafeInteger(saved)) shakes = Math.max(shakes, saved);
+    } catch {}
+    if (shakes > 100) showReward(false);
+  }
+  function showReward(celebrate) {
+    if (document.getElementById('tea-ticket')) return;
+    document.body.append(document.getElementById('tea-reward').content.cloneNode(true));
+    const ticket = document.getElementById('tea-ticket');
+    const button = document.getElementById('tea-open');
+    toggle.before(button);
+    button.onclick = () => ticket.showModal();
+    if (celebrate) ticket.showModal();
+  }
+  restoreShakes();
+  window.addEventListener('pageshow', restoreShakes);
+  window.addEventListener('storage', e => {
+    if (e.key === shakeKey) restoreShakes();
+  });
+
   function shake(event) {
     if (paused) return;
     let a = event.acceleration;
@@ -423,8 +415,17 @@
     clearTimeout(watchdog);
     const force = Math.hypot(a.x, a.y, a.z);
     const now = performance.now();
+    // Count distinct motion peaks only. A single sustained swing can emit many events.
+    if (force < 3) armed = true;
     if (force < 4.5 || now - lastPulse < 190) return;
     lastPulse = now;
+    if (armed && now - lastCounted >= 400) {
+      armed = false;
+      lastCounted = now;
+      shakes++;
+      try { localStorage.setItem(shakeKey, String(shakes)); } catch {}
+      if (shakes === 101) showReward(true);
+    }
     const angle = screenAngle();
     const side = (-a.x * Math.cos(angle) + a.y * Math.sin(angle)) / force;
     toss(clamp(force / 11, .52, 1.4), side);

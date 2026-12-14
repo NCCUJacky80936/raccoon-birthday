@@ -198,6 +198,9 @@ body.app { background: linear-gradient(#e2f1ed, #f8f9f7 300px); }
 #snow-invite button { flex: 1; border-radius: 24px; }
 #snow-allow { color: var(--ink); background: var(--highlight); }
 .birthday-heading time { flex: 1; }
+#tea-open { background: transparent; padding: 0; border: 0; width: 40px; min-height: 40px; font-size: 1.15rem; }
+#tea-ticket .ticket-art { font-size: 4.5rem; }
+.winter-tools:has(#tea-open) { gap: 2px; min-width: 154px; }
 #tilt-snow { padding: 0 5px; background: transparent; border: 0; color: var(--accent); font-size: .73rem; min-height: 36px; position: relative; }
 #tilt-snow[aria-pressed=true] { font-weight: 700; }
 #snow-note:not(:empty) { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); background: #254637ed; color: white; font-size: .8rem; padding: 8px 13px; border-radius: 18px; width: max-content; max-width: 92%; z-index: 4; pointer-events: none; }
