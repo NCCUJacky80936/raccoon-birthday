@@ -17,14 +17,14 @@
   const shelves = [...park.querySelectorAll('.stamp-card, .game-card')].map(element => ({ element }));
   // The same grains stay in the globe for the entire visit.
   const mix = [
-    { count: 15, radius: 5.8, kind: 'large' },
-    { count: 30, radius: 4, kind: 'medium' },
-    { count: 18, radius: 2.5, kind: 'small' },
-    { count: 7, radius: 4, kind: 'glitter' },
+    { count: 30, radius: 5.3, kind: 'large' },
+    { count: 60, radius: 3.6, kind: 'medium' },
+    { count: 48, radius: 2.2, kind: 'small' },
+    { count: 12, radius: 3.5, kind: 'glitter' },
   ];
   const flakes = mix.flatMap(({ count, radius, kind }) =>
     Array.from({ length: count }, () => ({
-      kind, r: radius + Math.random(), phase: Math.random() * Math.PI * 2,
+      kind, baseRadius: radius + Math.random(), phase: Math.random() * Math.PI * 2,
       resistance: 2 + Math.random() * 6, vx: 0, vy: 0, spin: Math.random() * 2 - 1,
     })));
   // Stagger the four groups so sizes are mixed throughout the fall.
@@ -63,7 +63,9 @@
       s.radius = Math.min(parseFloat(getComputedStyle(s.element).borderTopLeftRadius), box.height / 2);
     }
     const first = shelves[0];
+    const sizeScale = clamp((first.top - header.offsetTop) / 135, .68, 1);
     for (const [i, f] of flakes.entries()) {
+      f.r = f.baseRadius * sizeScale;
       const ledge = anchors[i];
       if (!oldW || f.delay > 0) {
         f.x = first.left + 49 + Math.random() * (first.right - first.left - 98);
@@ -169,7 +171,7 @@
       f.vx += (gravityX * 825 + flutter) * dt;
       f.vy += gravityY * 420 * dt;
       // Small crystals settle more slowly. A strong throw briefly overcomes drag.
-      const drag = f.vy * gravityY >= 0 ? 14 / f.r : 1.45;
+      const drag = f.vy * gravityY >= 0 ? 14 / f.baseRadius : 1.45;
       // Cushion only the descent, preserving upward throws and tilt response.
       const cushion = f.vy > 0 && gravityY > 0 ? f.resistance * airborne * gravityY : 0;
       f.vx /= 1 + dt * drag;
@@ -226,7 +228,7 @@
         const dx = f.r * Math.cos(angle), dy = f.r * Math.sin(angle);
         crystals.moveTo(f.x, f.y);
         crystals.lineTo(f.x + dx, f.y + dy);
-        if (f.r < 5.2) continue;
+        if (f.kind !== 'large') continue;
         for (const sign of [-1, 1]) {
           crystals.moveTo(f.x + dx * .5, f.y + dy * .5);
           crystals.lineTo(f.x + dx * .72 - sign * dy * .23, f.y + dy * .72 + sign * dx * .23);
