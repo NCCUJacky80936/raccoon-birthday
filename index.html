@@ -10,7 +10,7 @@
   <script defer src="park-progress.js?v=leaf2"></script>
   <script defer src="memories.js?v=leaf2"></script>
   <script defer src="park.js?v=drift1"></script>
-  <script defer src="snow.js?v=globe10"></script>
+  <script defer src="snow.js?v=globe11"></script>
 </head>
 <body class="app">
   <main class="park">
@@ -67,7 +67,7 @@
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13m0-13C6 7 6 3.5 8.6 3.5 10 3.5 12 7 12 7Zm0 0c6 0 6-3.5 3.4-3.5C14 3.5 12 7 12 7Z"/></svg>
           開啟生日禮物
         </button>
-        <button type="button" class="reward-icon" id="open-book" aria-label="回憶相簿" title="回憶相簿" aria-haspopup="dialog" aria-controls="book" hidden>
+        <button type="button" class="reward-icon" id="open-book" aria-label="浣熊的成長軌跡" title="浣熊的成長軌跡" aria-haspopup="dialog" aria-controls="book" hidden>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 17 4-4 4 4 5-6 5 5"/></svg>
         </button>
         <button type="button" class="reward-icon" id="reveal-bonus" aria-haspopup="dialog" aria-controls="bonus-dialog" title="德國一餐兌換券" aria-label="領取德國一餐兌換券" hidden>
@@ -141,7 +141,7 @@
       <div class="ticket-copy">
         <span class="ticket-number">隱藏任務完成</span>
         <h2 id="tea-title">德國珍奶兌換券</h2>
-        <p>雪花球搖滿 50 次了！</p>
+        <p>雪花球搖滿 50 次，獲得德國珍奶兌換券一張！</p>
         <p>在德國想喝珍奶的時候，把這張券拿給我看，我請你喝一杯！</p>
         <form method="dialog"><button class="primary" autofocus>收下兌換券</button></form>
       </div>
@@ -181,7 +181,7 @@
   </dialog>
   <dialog id="book" aria-labelledby="book-title">
     <form method="dialog"><button aria-label="關閉相簿"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form>
-    <h2 id="book-title">我們的回憶相簿</h2>
+    <h2 id="book-title">浣熊的成長軌跡</h2>
     <div id="pages"></div>
   </dialog>
 </body>

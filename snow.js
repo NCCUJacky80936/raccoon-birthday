@@ -291,7 +291,7 @@
     cancelAnimationFrame(frame);
     frame = null;
     paused = document.hidden || !!document.querySelector('dialog[open]');
-    if (!paused) wake();
+    if (!paused && !announceTea()) wake();
   }
 
   function toss(strength, direction = 0) {
@@ -377,22 +377,42 @@
 
   const shakeKey = 'birthday-globe-shakes-v1';
   const rewardTarget = 50;
-  let shakes = 0;
+  const teaNoticeKey = 'birthday-tea-announced-v1';
+  let shakes = 0, announced = false;
+  function announceTea() {
+    if (shakes < rewardTarget || announced || document.hidden || document.querySelector('dialog[open]')) return false;
+    try { announced = localStorage.getItem(teaNoticeKey) === '1'; } catch {}
+    if (announced) return false;
+    const ticket = document.getElementById('tea-ticket');
+    const title = ticket.querySelector('h2');
+    const label = ticket.querySelector('.ticket-number');
+    const original = title.textContent;
+    title.textContent = '🎉 隱藏任務解鎖！';
+    label.hidden = true;
+    ticket.addEventListener('close', () => {
+      title.textContent = original;
+      label.hidden = false;
+    }, { once: true });
+    ticket.showModal();
+    announced = true;
+    try { localStorage.setItem(teaNoticeKey, '1'); } catch {}
+    return true;
+  }
   function restoreShakes() {
     try {
       const saved = Number(localStorage.getItem(shakeKey));
       if (Number.isSafeInteger(saved)) shakes = Math.max(shakes, saved);
     } catch {}
-    if (shakes >= rewardTarget) showReward(false);
+    if (shakes >= rewardTarget) showReward();
   }
-  function showReward(celebrate) {
+  function showReward() {
     if (document.getElementById('tea-ticket')) return;
     document.body.append(document.getElementById('tea-reward').content.cloneNode(true));
     const ticket = document.getElementById('tea-ticket');
     const button = document.getElementById('tea-open');
     toggle.before(button);
     button.onclick = () => ticket.showModal();
-    if (celebrate) ticket.showModal();
+    announceTea();
   }
   restoreShakes();
   window.addEventListener('pageshow', restoreShakes);
@@ -426,7 +446,7 @@
     const angle = screenAngle();
     const side = (-a.x * Math.cos(angle) + a.y * Math.sin(angle)) / force;
     toss(clamp(force / 11, .52, 1.4), side);
-    if (shakes === rewardTarget) showReward(true);
+    if (shakes === rewardTarget) showReward();
   }
   function setTilt(on, silent = false) {
     clearTimeout(watchdog);
