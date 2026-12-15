@@ -410,6 +410,7 @@
     document.body.append(document.getElementById('tea-reward').content.cloneNode(true));
     const ticket = document.getElementById('tea-ticket');
     const button = document.getElementById('tea-open');
+    setupVoucher(ticket, '謝謝黑貓大帥哥的德國珍奶🧋');
     toggle.before(button);
     button.onclick = () => ticket.showModal();
     announceTea();

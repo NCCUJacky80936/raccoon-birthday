@@ -82,9 +82,76 @@ reveal.addEventListener("click", () => {
   giftDialog.showModal();
 });
 
+function setupVoucher(ticket, caption) {
+  if (ticket.querySelector('.voucher-share')) return;
+  ticket.querySelector('.ticket-copy').append($('voucher-actions').content.cloneNode(true));
+  const share = ticket.querySelector('.voucher-share');
+  const save = ticket.querySelector('.voucher-save');
+  const status = ticket.querySelector('.voucher-status');
+  save.href = ticket.querySelector('.voucher-image').src;
+  save.download = ticket.querySelector('h2').textContent + '.png';
+  ticket.querySelector('.voucher-caption').textContent = caption;
+  const options = ticket.querySelector('.voucher-options');
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  ticket.querySelector('.voucher-send').href =
+    (mobile ? 'tg://msg?text=' : 'tg://msg_url?url=') + encodeURIComponent(caption);
+  ticket.querySelector('.voucher-copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(caption);
+      status.textContent = '已複製，貼到 Telegram 的圖片說明即可。';
+    } catch {
+      status.textContent = '請長按下方文字複製。';
+    }
+  };
+  // Prepare the file ahead of the tap so native sharing keeps user activation.
+  let payload;
+  async function prepareTicket() {
+    share.disabled = true;
+    try {
+      const response = await fetch(save.href, { signal: AbortSignal.timeout?.(8000) });
+      if (!response.ok) return;
+      const blob = await response.blob();
+      if (blob.type !== 'image/png') return;
+      save.href = URL.createObjectURL(blob);
+      if (!navigator.share || !navigator.canShare) return;
+      const file = new File([blob], save.download, { type: blob.type });
+      const data = { files: [file], text: caption };
+      if (navigator.canShare(data)) payload = data;
+    } catch {
+      // The original image link still works without file sharing.
+    } finally { share.disabled = false; }
+  }
+  prepareTicket();
+  const manual = '請在 Telegram 選人，再附上下載的券圖。也可以長按上方圖片儲存。';
+  let claimed = false;
+  share.onclick = async () => {
+    if (!claimed) save.click();
+    claimed = true;
+    options.hidden = false;
+    share.textContent = '再次分享';
+    if (!payload) {
+      share.hidden = true;
+      status.textContent = manual;
+      return;
+    }
+    share.disabled = true;
+    try {
+      await navigator.share(payload);
+      status.textContent = '若 Telegram 沒有帶入圖說，可複製下方文字。';
+    } catch (error) {
+      status.textContent = error.name === 'AbortError' ? '已取消分享，兌換券仍可隨時開啟。' : manual;
+    } finally {
+      share.disabled = false;
+    }
+  };
+}
+
 revealBonus.addEventListener("click", () => {
   updatePark();
-  if (!revealBonus.hidden) bonusDialog.showModal();
+  if (revealBonus.hidden) return;
+  setupVoucher(bonusDialog, '謝謝黑貓大帥哥的德國大餐🍽️');
+  bonusDialog.showModal();
 });
 
 window.addEventListener("pageshow", updatePark);

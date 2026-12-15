@@ -199,7 +199,12 @@ body.app { background: linear-gradient(#e2f1ed, #f8f9f7 300px); }
 #snow-allow { color: var(--ink); background: var(--highlight); }
 .birthday-heading time { flex: 1; }
 #tea-open { background: transparent; padding: 0; border: 0; width: 40px; min-height: 40px; font-size: 1.15rem; }
-#tea-ticket .ticket-art { font-size: 4.5rem; }
+.voucher-image { display: block; width: 100%; height: auto; align-self: center; }
+.meal-ticket .dismiss { margin: 0; }
+.voucher-share { margin-top: 8px; }
+.voucher-caption { user-select: text; }
+.voucher-options { text-align: center; }
+.voucher-options button { background: transparent; border: 0; font-size: .83rem; color: var(--accent); margin: 0 5px; }
 .winter-tools:has(#tea-open) { gap: 2px; min-width: 154px; }
 #tilt-snow { padding: 0 5px; background: transparent; border: 0; color: var(--accent); font-size: .73rem; min-height: 36px; position: relative; }
 #tilt-snow[aria-pressed=true] { font-weight: 700; }

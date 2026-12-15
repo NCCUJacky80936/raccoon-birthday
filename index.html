@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#e2f1ed">
   <title>浣熊學弟｜生日集章</title>
   <link rel="stylesheet" href="park-shell.css?v=leaf2">
-  <link rel="stylesheet" href="park.css?v=globe8">
+  <link rel="stylesheet" href="park.css?v=tea1">
   <script defer src="park-progress.js?v=leaf2"></script>
   <script defer src="memories.js?v=leaf2"></script>
-  <script defer src="park.js?v=drift1"></script>
-  <script defer src="snow.js?v=globe11"></script>
+  <script defer src="park.js?v=tickets1"></script>
+  <script defer src="snow.js?v=tea1"></script>
 </head>
 <body class="app">
   <main class="park">
@@ -134,16 +134,24 @@
       <button type="button" class="primary" id="snow-allow">開啟</button>
     </form>
   </dialog>
+  <template id="voucher-actions">
+        <p class="voucher-status" role="status">收下後會下載券圖。選擇 Telegram，再選要傳給的人。</p>
+        <button type="button" class="primary voucher-share" autofocus>收下兌換券</button>
+        <div class="voucher-options" hidden>
+          <p class="voucher-caption"></p>
+          <a class="voucher-save product-link" download>存圖</a>
+          <button type="button" class="voucher-copy">複製文字</button>
+          <a class="voucher-send product-link">開啟 Telegram</a>
+        </div>
+  </template>
   <template id="tea-reward">
     <button id="tea-open" type="button" aria-label="打開珍奶兌換券" aria-haspopup="dialog">🧋</button>
     <dialog id="tea-ticket" class="gift-dialog meal-ticket" aria-labelledby="tea-title">
-      <div class="ticket-art" aria-hidden="true">🧋</div>
+      <form method="dialog" class="dismiss"><button aria-label="關閉兌換券"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form>
+      <img class="voucher-image" src="assets/tea-ticket.png" width="1200" height="930" alt="浣熊喝珍奶的德國珍奶兌換券，憑券找黑貓大帥哥換一杯珍奶">
       <div class="ticket-copy">
         <span class="ticket-number">隱藏任務完成</span>
         <h2 id="tea-title">德國珍奶兌換券</h2>
-        <p>雪花球搖滿 50 次，獲得德國珍奶兌換券一張！</p>
-        <p>在德國想喝珍奶的時候，把這張券拿給我看，我請你喝一杯！</p>
-        <form method="dialog"><button class="primary" autofocus>收下兌換券</button></form>
       </div>
     </dialog>
   </template>
@@ -166,18 +174,12 @@
     </div>
   </template>
   <dialog id="bonus-dialog" class="gift-dialog meal-ticket" aria-labelledby="bonus-name">
-    <div class="ticket-art">
-      <svg class="meal-line" viewBox="0 0 120 90" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="60" cy="45" r="24"/><circle cx="60" cy="45" r="17"/>
-        <path d="M15 23v12a6 6 0 0 0 12 0V23m-6 0v44m77-44c-6 6-9 13-9 22h9m0-22v44"/>
-      </svg>
-    </div>
-    <div class="ticket-copy">
-      <span class="ticket-number">加碼</span>
-      <h2 id="bonus-name">德國免費一餐兌換券</h2>
-      <p>三顆星集滿了。在德國，這餐我請。</p>
-      <form method="dialog"><button class="primary" autofocus>收下兌換券</button></form>
-    </div>
+      <form method="dialog" class="dismiss"><button aria-label="關閉兌換券"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form>
+      <img class="voucher-image" src="assets/meal-ticket.png" width="1200" height="930" alt="浣熊吃豬腳的德國免費一餐兌換券，憑券找黑貓大帥哥吃一頓大餐">
+      <div class="ticket-copy">
+        <span class="ticket-number">加碼</span>
+        <h2 id="bonus-name">德國免費一餐兌換券</h2>
+      </div>
   </dialog>
   <dialog id="book" aria-labelledby="book-title">
     <form method="dialog"><button aria-label="關閉相簿"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form>
