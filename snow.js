@@ -496,9 +496,13 @@
   const welcomeKey = 'birthday-park-welcome-v1';
   const option = document.getElementById('motion-option');
   const allow = document.getElementById('snow-allow');
+  let welcomeSeen = false;
   function visited() {
-    try { return !!localStorage.getItem(welcomeKey); }
-    catch { try { return !!sessionStorage.getItem(welcomeKey); } catch { return false; } }
+    if (welcomeSeen) return true;
+    try { if (localStorage.getItem(welcomeKey)) return true; } catch {}
+    // A browser can allow reads while refusing writes (e.g. storage quota).
+    try { if (sessionStorage.getItem(welcomeKey)) return true; } catch {}
+    return false;
   }
   invite.querySelector('form').onsubmit = event => {
     event.preventDefault();
@@ -514,6 +518,7 @@
     option.hidden = !available || !!choice;
     if (!visited() && !document.querySelector('dialog[open]')) {
       invite.showModal();
+      welcomeSeen = true;
       try { localStorage.setItem(welcomeKey, '1'); }
       catch { try { sessionStorage.setItem(welcomeKey, '1'); } catch {} }
     }
@@ -531,6 +536,8 @@
     } else sync();
   });
   window.addEventListener('pagehide', () => {
+    // Back/forward cache preserves open dialogs along with the page.
+    if (invite.open) invite.close();
     setTilt(false);
     cancelAnimationFrame(frame);
   });
