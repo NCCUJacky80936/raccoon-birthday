@@ -191,12 +191,19 @@ body.app { background: linear-gradient(#e2f1ed, #f8f9f7 300px); }
 }
 .birthday-heading { position: relative; isolation: isolate; z-index: 4; touch-action: pan-y pinch-zoom; user-select: none; }
 .winter-tools { display: flex; align-items: center; gap: 8px; width: 52%; height: 12px; }
-#snow-invite { width: min(335px, 91vw); padding: 23px; }
-#snow-invite h2 { font-size: 1.18rem; }
-#snow-invite p { margin: 9px 0 19px; font-size: .91rem; line-height: 1.65; }
-#snow-invite form { display: flex; gap: 10px; }
-#snow-invite button { flex: 1; border-radius: 24px; }
-#snow-allow { color: var(--ink); background: var(--highlight); }
+#snow-invite { width: min(365px, 92vw); padding: 0; border: 0; }
+#snow-invite img { display: block; width: 100%; height: auto; }
+#snow-invite form { padding: 16px 6% 20px; font-size: .91rem; }
+#snow-invite h2 { font-size: clamp(1rem, 5vw, 1.18rem); }
+#snow-title:focus { outline: none; }
+#snow-invite p { margin-top: 8px; line-height: 1.6; }
+#snow-invite ul { margin: 14px 0; padding: 10px 14px; border-radius: 17px; background: var(--paper); }
+#snow-invite li { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 5px 0; gap: 4px; }
+#snow-invite strong, #snow-invite .extra { color: var(--accent); font-weight: 600; }
+#motion-option { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+#snow-allow { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+#snow-invite button { width: 100%; margin-top: 10px; font-weight: 600; font-size: 1rem; }
+@media (max-height: 610px) { #snow-invite img { display: none; } }
 .birthday-heading time { flex: 1; }
 #tea-open { background: transparent; padding: 0; border: 0; width: 40px; min-height: 40px; font-size: 1.15rem; }
 .voucher-image { display: block; width: 100%; height: auto; align-self: center; }

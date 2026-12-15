@@ -5,12 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e2f1ed">
   <title>浣熊學弟｜生日集章</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="浣熊學弟的生日樂園">
+  <meta property="og:description" content="三個小遊戲，三枚印章，還有一份生日驚喜。">
+  <meta property="og:url" content="https://nccujacky80936.github.io/raccoon-birthday/">
+  <meta property="og:image" content="https://nccujacky80936.github.io/raccoon-birthday/assets/birthday-welcome.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="圍著紅圍巾的浣熊和黑貓，捧著禮物和生日蛋糕。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://nccujacky80936.github.io/raccoon-birthday/assets/birthday-welcome.jpg">
   <link rel="stylesheet" href="park-shell.css?v=leaf2">
-  <link rel="stylesheet" href="park.css?v=tea1">
+  <link rel="stylesheet" href="park.css?v=welcome1">
   <script defer src="park-progress.js?v=leaf2"></script>
   <script defer src="memories.js?v=leaf2"></script>
   <script defer src="park.js?v=tickets1"></script>
-  <script defer src="snow.js?v=tea1"></script>
+  <script defer src="snow.js?v=welcome1"></script>
 </head>
 <body class="app">
   <main class="park">
@@ -126,12 +136,18 @@
   </main>
 
   <dialog id="snow-invite" aria-labelledby="snow-title">
-    <h2 id="snow-title">把手機變成雪花球？</h2>
-    <p>往哪邊傾，雪就往哪邊滑。輕輕搖一下，雪花就會飛起來。這台裝置會記住你的選擇，隨時能在日期旁開關感測。</p>
-    <p>不開感測，也可以點聖誕樹玩雪。</p>
+    <img src="assets/birthday-welcome.jpg" width="1200" height="630" alt="">
     <form method="dialog">
-      <button value="skip">先不用</button>
-      <button type="button" class="primary" id="snow-allow">開啟</button>
+      <h2 id="snow-title" tabindex="-1" autofocus>集滿三枚印章，拆生日禮物！</h2>
+      <p>三個遊戲任你挑，達標就蓋章。</p>
+      <ul>
+        <li>浣熊合成機<strong>合出 Lv.8</strong></li>
+        <li>尋找 Wally<strong>找完 5 張主線地圖</strong></li>
+        <li>聖誕約會<strong>通過前 18 關</strong></li>
+      </ul>
+      <p class="extra">全破拿到三顆星，還有加碼驚喜！</p>
+      <label id="motion-option" hidden><input type="checkbox" id="snow-allow">開啟感測，搖搖手機玩雪</label>
+      <button type="submit" class="primary">開始玩</button>
     </form>
   </dialog>
   <template id="voucher-actions">

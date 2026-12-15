@@ -493,18 +493,30 @@
     remember('off');
     setTilt(false);
   };
-  document.getElementById('snow-allow').onclick = enable;
+  const welcomeKey = 'birthday-park-welcome-v1';
+  const option = document.getElementById('motion-option');
+  const allow = document.getElementById('snow-allow');
+  function visited() {
+    try { return !!localStorage.getItem(welcomeKey); }
+    catch { try { return !!sessionStorage.getItem(welcomeKey); } catch { return false; } }
+  }
+  invite.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    if (!option.hidden && allow.checked) enable();
+    else invite.close();
+  };
   function setup() {
     const touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window || matchMedia('(pointer: coarse)').matches;
     const available = !!(motion || orientation) && isSecureContext && (touch || !!motion?.requestPermission || !!orientation?.requestPermission) && !reduced.matches;
     tree.disabled = reduced.matches;
     toggle.hidden = !available;
     setTilt(available && choice === 'on', true);
-    if (available && !choice && !document.querySelector('dialog[open]')) {
-      remember('off');
+    option.hidden = !available || !!choice;
+    if (!visited() && !document.querySelector('dialog[open]')) {
       invite.showModal();
+      try { localStorage.setItem(welcomeKey, '1'); }
+      catch { try { sessionStorage.setItem(welcomeKey, '1'); } catch {} }
     }
-    if (!available && invite.open) invite.close();
     sync();
   }
   const observer = new ResizeObserver(layout);
