@@ -376,13 +376,14 @@
   }
 
   const shakeKey = 'birthday-globe-shakes-v1';
-  let shakes = 0, lastCounted = -Infinity, armed = true;
+  const rewardTarget = 50;
+  let shakes = 0;
   function restoreShakes() {
     try {
       const saved = Number(localStorage.getItem(shakeKey));
       if (Number.isSafeInteger(saved)) shakes = Math.max(shakes, saved);
     } catch {}
-    if (shakes > 100) showReward(false);
+    if (shakes >= rewardTarget) showReward(false);
   }
   function showReward(celebrate) {
     if (document.getElementById('tea-ticket')) return;
@@ -417,20 +418,15 @@
     clearTimeout(watchdog);
     const force = Math.hypot(a.x, a.y, a.z);
     const now = performance.now();
-    // Count distinct motion peaks only. A single sustained swing can emit many events.
-    if (force < 3) armed = true;
-    if (force < 4.5 || now - lastPulse < 190) return;
+    // Every sensor-triggered toss counts once, even during continuous shaking.
+    if (force < 4.5 || now - lastPulse < 200) return;
     lastPulse = now;
-    if (armed && now - lastCounted >= 400) {
-      armed = false;
-      lastCounted = now;
-      shakes++;
-      try { localStorage.setItem(shakeKey, String(shakes)); } catch {}
-      if (shakes === 101) showReward(true);
-    }
+    shakes++;
+    try { localStorage.setItem(shakeKey, String(shakes)); } catch {}
     const angle = screenAngle();
     const side = (-a.x * Math.cos(angle) + a.y * Math.sin(angle)) / force;
     toss(clamp(force / 11, .52, 1.4), side);
+    if (shakes === rewardTarget) showReward(true);
   }
   function setTilt(on, silent = false) {
     clearTimeout(watchdog);

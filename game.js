@@ -311,9 +311,12 @@ canvas.addEventListener('pointermove', event => {
   if (event.pointerType === 'mouse' || event.pointerId === activePointer) pointToAim(event);
 });
 
+canvas.addEventListener('blur', () => canvas.classList.remove('pointer-focus'));
+canvas.addEventListener('keydown', () => canvas.classList.remove('pointer-focus'));
 canvas.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0 || ended) return;
   event.preventDefault();
+  canvas.classList.add('pointer-focus');
   canvas.focus({ preventScroll: true });
   pointToAim(event);
   if (event.pointerType === 'mouse') {
@@ -373,7 +376,7 @@ function render() {
   ctx.strokeStyle = '#1f212015';
   ctx.lineWidth = 2;
   ctx.strokeRect(LEFT_WALL, DANGER_LINE, RIGHT_WALL - LEFT_WALL, FLOOR - DANGER_LINE);
-  const dangerColor = '#b13d32';
+  const dangerColor = pile.danger > 0 ? '#b13d32' : '#687d70';
   ctx.strokeStyle = dangerColor;
   ctx.lineWidth = 1;
   ctx.setLineDash([6, 6]);

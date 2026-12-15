@@ -7,7 +7,8 @@
 .next dd { display: grid; place-items: center; width: 35px; height: 35px; background: var(--stone); border: 1px solid var(--line); border-radius: 50%; overflow: hidden; }
 .next img { width: 83%; height: 83%; object-fit: contain; }
 .stage { width: min(100%, max(170px, calc((100dvh - 220px) * .7186))); margin-inline: auto; overflow: hidden; border: 1px solid var(--line); border-radius: 27px; background: var(--surface); box-shadow: inset 0 0 18px #1f21200a; }
-canvas { display: block; width: 100%; aspect-ratio: 424 / 590; height: auto; cursor: crosshair; touch-action: none; }
+canvas { display: block; width: 100%; aspect-ratio: 424 / 590; height: auto; cursor: crosshair; -webkit-tap-highlight-color: transparent; touch-action: none; }
+canvas.pointer-focus { outline: none; }
 canvas:focus-visible { outline-offset: -4px; }
 .merge-tools { display: flex; justify-content: flex-end; gap: 7px; margin-block: 9px; }
 .merge-tools button { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; border-radius: 999px; font-size: .82rem; padding-inline: 13px; }
