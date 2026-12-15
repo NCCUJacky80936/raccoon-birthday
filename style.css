@@ -6,7 +6,7 @@
 .scoreboard dd { margin: 0; font-size: 1.04rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .next dd { display: grid; place-items: center; width: 35px; height: 35px; background: var(--stone); border: 1px solid var(--line); border-radius: 50%; overflow: hidden; }
 .next img { width: 83%; height: 83%; object-fit: contain; }
-.stage { width: min(100%, max(170px, calc((100dvh - 220px) * .7186))); margin-inline: auto; overflow: hidden; border: 1px solid var(--line); border-radius: 27px; background: var(--surface); box-shadow: inset 0 0 18px #1f21200a; }
+.stage { position: relative; container-type: inline-size; width: min(100%, max(170px, calc((100dvh - 220px) * .7186))); margin-inline: auto; overflow: hidden; border: 1px solid var(--line); border-radius: 27px; background: var(--surface); box-shadow: inset 0 0 18px #1f21200a; }
 canvas { display: block; width: 100%; aspect-ratio: 424 / 590; height: auto; cursor: crosshair; -webkit-tap-highlight-color: transparent; touch-action: none; }
 canvas.pointer-focus { outline: none; }
 canvas:focus-visible { outline-offset: -4px; }
@@ -93,4 +93,14 @@ canvas:focus-visible { outline-offset: -4px; }
   dialog { padding: 14px; }
   dialog h2 { font-size: 1.18rem; }
   .dialog-actions { flex-wrap: nowrap; margin-top: 8px; }
+}
+
+#star-message {
+  position: absolute;
+  inset: 46% 0 auto;
+  text-align: center;
+  font: 700 5.4cqw/1.35 var(--sans);
+  color: #27583e;
+  text-shadow: 0 0 4px white, 0 0 5px white, 0 0 6px white;
+  pointer-events: none;
 }

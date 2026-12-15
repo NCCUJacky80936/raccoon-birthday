@@ -159,6 +159,65 @@ function previewNext() {
   $('next').alt = '第 ' + (upcoming + 1) + ' 級照片';
 }
 
+const starMessage = $('star-message');
+let celebration = null;
+const ribbonColors = ['#e9ad33', '#ef8472', '#55ad89', '#88bddd', '#ac94cd'];
+
+function celebrateCollection(message) {
+  feedback.textContent = message;
+  starMessage.textContent = message;
+  starMessage.hidden = false;
+  celebration = {
+    age: 0,
+    ribbons: reducedMotion ? [] : Array.from({ length: 64 }, (_, i) => ({
+      side: i % 2 ? 1 : -1,
+      delay: Math.random() * .16,
+      speed: 80 + Math.random() * 315,
+      lift: 420 + Math.random() * 305,
+      spin: 5 + Math.random() * 10,
+      color: ribbonColors[i % ribbonColors.length],
+    })),
+  };
+}
+
+function drawCelebration() {
+  const { age, ribbons } = celebration;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, (2.6 - age) / .55);
+  for (const ribbon of ribbons) {
+    const t = age - ribbon.delay;
+    if (t < 0) continue;
+    const travel = ribbon.speed * (1 - Math.exp(-.9 * t)) / .9;
+    ctx.save();
+    ctx.translate((ribbon.side > 0 ? 0 : BOARD_WIDTH) + ribbon.side * travel,
+      355 - ribbon.lift * t + 390 * t * t);
+    ctx.rotate(t * ribbon.spin);
+    ctx.fillStyle = ribbon.color;
+    ctx.fillRect(-3, -7, 6, 14 * Math.cos(t * ribbon.spin * .7));
+    ctx.restore();
+  }
+  const enter = reducedMotion ? 1 : Math.min(1, age / .32);
+  ctx.globalAlpha *= enter;
+  const lift = reducedMotion ? 0 : 28 * (1 - enter) ** 3 - age * 5;
+  starMessage.style.opacity = ctx.globalAlpha;
+  starMessage.style.transform = 'translateY(' + (lift / BOARD_WIDTH * 100) + 'cqw)';
+  ctx.translate(BOARD_WIDTH / 2, 218 + lift);
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = '#ffffffed';
+  ctx.fillStyle = '#ffbd32';
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI / 5;
+    const r = i % 2 ? 13 : 26;
+    ctx.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
+  }
+  ctx.closePath();
+  ctx.stroke();
+  ctx.fill();
+  ctx.restore();
+}
+
 function merge(tier, x, y, topPair) {
   const points = 2 ** (tier + Number(topPair));
   score += points;
@@ -176,7 +235,11 @@ function merge(tier, x, y, topPair) {
   if (tierDiscovered || earnedNow) updateCollection();
   if (topPair) feedback.textContent = '雙壓軸清場！';
   else if (earnedNow) feedback.textContent = '通關印章到手！';
-  else if (tierDiscovered && tier === finalTier) feedback.textContent = '壓軸照片解鎖！';
+  if (tierDiscovered && discoveredTiers.size === PIECES.length) {
+    celebrateCollection('造型全收集，獲得一顆星！');
+  } else if (tier === finalTier && !topPair) {
+    celebrateCollection('合成成功！壓軸浣熊登場');
+  }
   effects.push({ x, y, points, age: 0 });
   saveProgress();
   playTone('merge', tier);
@@ -264,6 +327,8 @@ function restart() {
   hasDropped = false;
   activePointer = null;
   effects.length = 0;
+  celebration = null;
+  starMessage.hidden = true;
   scoreLabel.textContent = score;
   feedback.textContent = '';
   previewNext();
@@ -421,6 +486,7 @@ function render() {
     ctx.fillText('+' + effect.points, effect.x, effect.y - 20 - (reducedMotion ? 0 : progress * 28));
     ctx.restore();
   }
+  if (celebration) drawCelebration();
 }
 
 function resizeCanvas() {
@@ -451,6 +517,10 @@ function frame(now) {
     }
   } else {
     carry = 0;
+  }
+  if (celebration && (celebration.age += elapsed) >= 2.6) {
+    celebration = null;
+    starMessage.hidden = true;
   }
   for (const effect of effects) effect.age += elapsed;
   while (effects[0]?.age >= 0.68) effects.shift();

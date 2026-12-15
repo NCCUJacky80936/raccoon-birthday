@@ -149,13 +149,14 @@ function updateStatus() {
   }
 
   const currentIndex = coreMapIds.indexOf(huntId);
-  const nextId = coreIncomplete.find(id => coreMapIds.indexOf(id) > currentIndex) ?? coreIncomplete[0];
+  const nextId = coreIncomplete.find(id => coreMapIds.indexOf(id) > currentIndex) ?? coreIncomplete[0]
+    ?? (seoulCleared ? null : 'seoul');
   const nextLink = $('next-map');
   $('hunt-home').hidden = !nextId;
   if (nextId) {
     const mapLink = $('map-' + nextId);
     nextLink.href = mapLink.href;
-    nextLink.textContent = '下一張 ' + mapLink.textContent;
+    nextLink.textContent = nextId === 'seoul' ? '挑戰加碼地圖・景福宮' : '下一張 ' + mapLink.textContent;
   } else {
     nextLink.href = '../?v=party1';
     nextLink.textContent = '回首頁';
