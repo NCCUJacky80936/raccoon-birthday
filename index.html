@@ -16,11 +16,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://nccujacky80936.github.io/raccoon-birthday/assets/birthday-welcome.jpg">
   <link rel="stylesheet" href="park-shell.css?v=leaf2">
-  <link rel="stylesheet" href="park.css?v=welcome1">
+  <link rel="stylesheet" href="park.css?v=chime3">
   <script defer src="park-progress.js?v=leaf2"></script>
   <script defer src="memories.js?v=leaf2"></script>
   <script defer src="park.js?v=tickets1"></script>
-  <script defer src="snow.js?v=chime1"></script>
+  <script defer src="snow.js?v=chime3"></script>
 </head>
 <body class="app">
   <main class="park">
@@ -54,6 +54,13 @@
       </button>
       <div class="winter-tools">
         <time datetime="12-17">12.17</time>
+        <button id="snow-sound" type="button" aria-label="玩雪音效" aria-pressed="true" hidden>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path class="waves" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>
+            <path class="muted" d="m16 10 5 5m0-5-5 5"/>
+          </svg>
+        </button>
         <button id="tilt-snow" type="button" aria-pressed="false" hidden>搖動玩雪</button>
       </div>
       <span id="snow-note" role="status"></span>

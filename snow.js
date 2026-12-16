@@ -35,14 +35,35 @@
   flakes.forEach((f, i) => { f.delay = 6 * (i + Math.random()) / flakes.length; });
   const glitter = flakes.filter(f => f.kind === 'glitter');
   const glints = [...glitter, ...flakes.filter(f => f.kind === 'large').slice(0, 8)];
-  let audio, unlocking, lastChime = -Infinity;
+  const sound = document.getElementById('snow-sound');
+  const soundKey = 'birthday-globe-muted';
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  let audio, output, unlocking, muted = false, lastSparkle = -Infinity;
+  function setMuted(value) {
+    muted = value;
+    sound.setAttribute('aria-pressed', String(!muted));
+    sound.title = muted ? '開啟玩雪音效' : '關閉玩雪音效';
+    if (output) output.gain.setTargetAtTime(muted ? 0 : 1, audio.currentTime, .005);
+  }
+  function readSound() {
+    try { setMuted(localStorage.getItem(soundKey) === '1'); } catch {}
+  }
+  readSound();
+  window.addEventListener('storage', e => { if (e.key === soundKey) readSound(); });
+  sound.onclick = () => {
+    setMuted(!muted);
+    try { localStorage.setItem(soundKey, muted ? '1' : '0'); } catch {}
+    if (!muted) prepareAudio();
+  };
   // Motion events alone cannot unlock mobile audio. Prepare silently on a tap.
   function prepareAudio() {
-    if (reduced.matches || document.hidden || audio?.state === 'running') return;
+    if (muted || !Audio || reduced.matches || document.hidden || audio?.state === 'running') return;
     try {
-      const Context = window.AudioContext || window.webkitAudioContext;
-      if (!Context) return;
-      audio ??= new Context();
+      if (!audio) {
+        audio = new Audio();
+        output = audio.createGain();
+        output.connect(audio.destination);
+      }
       unlocking = audio.resume().catch(() => {});
     } catch { /* Snow still works without Web Audio. */ }
   }
@@ -50,10 +71,8 @@
     document.addEventListener(event, prepareAudio, { capture: true, passive: true });
   }
   function chime(strength) {
-    if (!audio || audio.state !== 'running') return;
+    if (muted || !audio || audio.state !== 'running') return;
     const now = audio.currentTime;
-    if (now - lastChime < .54) return;
-    lastChime = now;
     const root = [783.99, 880, 1046.5][Math.floor(Math.random() * 3)];
     for (const [ratio, delay, level] of [[1, 0, .018], [1.5, .065, .011], [2, .14, .006]]) {
       const tone = audio.createOscillator();
@@ -63,7 +82,7 @@
       envelope.gain.setValueAtTime(0, start);
       envelope.gain.linearRampToValueAtTime(level * clamp(strength, .6, 1), start + .018);
       envelope.gain.exponentialRampToValueAtTime(.00001, start + .39);
-      tone.connect(envelope).connect(audio.destination);
+      tone.connect(envelope).connect(output);
       tone.start(start);
       tone.stop(start + .4);
     }
@@ -349,18 +368,29 @@
     if (!paused && !announceTea()) wake();
   }
 
-  function toss(strength, direction = 0) {
-    if (paused || reduced.matches) return;
-    // Allow a first tap to finish unlocking audio, but never replay a stale toss.
+  function sparkleBurst(strength) {
+    // One visible burst earns one point, even when mobile audio is unavailable.
     const thrownAt = performance.now();
+    if (thrownAt - lastSparkle < 540) return;
+    lastSparkle = thrownAt;
+    // Allow a first tap to finish unlocking audio, but never replay a stale toss.
     unlocking?.then(() => {
       if (!paused && !reduced.matches && performance.now() - thrownAt < 120) chime(strength);
     });
     for (const f of glints) {
-      if (f.glowUntil > clock) continue;
-      f.glowUntil = clock + .48 + Math.random() * .28;
+      f.glowUntil = clock + .48 + Math.random() * .06;
       f.brightness = clamp(strength, .65, 1);
     }
+    if (shakes >= rewardTarget) return;
+    shakes++;
+    try { localStorage.setItem(shakeKey, String(shakes)); } catch {}
+    // Let the final chime and glow finish before the dialog pauses the globe.
+    if (shakes === rewardTarget) setTimeout(showReward, 540);
+  }
+
+  function toss(strength, direction = 0) {
+    if (paused || reduced.matches) return;
+    sparkleBurst(strength);
     for (const f of flakes) {
       f.delay = 0;
       const impulse = strength * (.42 + Math.random() * .85);
@@ -449,6 +479,7 @@
     try { announced = localStorage.getItem(teaNoticeKey) === '1'; } catch {}
     if (announced) return false;
     const ticket = document.getElementById('tea-ticket');
+    if (!ticket) return false;
     const title = ticket.querySelector('h2');
     const label = ticket.querySelector('.ticket-number');
     const original = title.textContent;
@@ -504,15 +535,12 @@
     clearTimeout(watchdog);
     const force = Math.hypot(a.x, a.y, a.z);
     const now = performance.now();
-    // Every sensor-triggered toss counts once, even during continuous shaking.
+    // Physics can respond faster than the shared sound and sparkle cooldown.
     if (force < 4.5 || now - lastPulse < 200) return;
     lastPulse = now;
-    shakes++;
-    try { localStorage.setItem(shakeKey, String(shakes)); } catch {}
     const angle = screenAngle();
     const side = (-a.x * Math.cos(angle) + a.y * Math.sin(angle)) / force;
     toss(clamp(force / 11, .52, 1.4), side);
-    if (shakes === rewardTarget) showReward();
   }
   function setTilt(on, silent = false) {
     clearTimeout(watchdog);
@@ -578,6 +606,7 @@
     const touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window || matchMedia('(pointer: coarse)').matches;
     const available = !!(motion || orientation) && isSecureContext && (touch || !!motion?.requestPermission || !!orientation?.requestPermission) && !reduced.matches;
     tree.disabled = reduced.matches;
+    sound.hidden = !Audio || reduced.matches;
     toggle.hidden = !available;
     setTilt(available && choice === 'on', true);
     option.hidden = !available || !!choice;
@@ -596,6 +625,7 @@
   reduced.addEventListener('change', setup);
   window.addEventListener('pageshow', e => {
     if (e.persisted) {
+      readSound();
       readChoice();
       setup();
     } else sync();

@@ -212,7 +212,10 @@ body.app { background: linear-gradient(#e2f1ed, #f8f9f7 300px); }
 .voucher-caption { user-select: text; }
 .voucher-options { text-align: center; }
 .voucher-options button { background: transparent; border: 0; font-size: .83rem; color: var(--accent); margin: 0 5px; }
-.winter-tools:has(#tea-open) { gap: 2px; min-width: 154px; }
+.winter-tools:has(#tea-open) { gap: 2px; min-width: 200px; }
+#snow-sound { display: grid; place-items: center; flex: 0 0 44px; padding: 0; border: 0; background: transparent; color: var(--accent); }
+#snow-sound[aria-pressed=true] .muted, #snow-sound[aria-pressed=false] .waves { display: none; }
+.birthday-heading:has(#tea-open) .fairy-lights { max-width: calc(100% - 205px); }
 #tilt-snow { padding: 0 5px; background: transparent; border: 0; color: var(--accent); font-size: .73rem; min-height: 36px; position: relative; }
 #tilt-snow[aria-pressed=true] { font-weight: 700; }
 #snow-note:not(:empty) { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); background: #254637ed; color: white; font-size: .8rem; padding: 8px 13px; border-radius: 18px; width: max-content; max-width: 92%; z-index: 4; pointer-events: none; }
