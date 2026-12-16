@@ -34,6 +34,40 @@
   }
   flakes.forEach((f, i) => { f.delay = 6 * (i + Math.random()) / flakes.length; });
   const glitter = flakes.filter(f => f.kind === 'glitter');
+  const glints = [...glitter, ...flakes.filter(f => f.kind === 'large').slice(0, 8)];
+  let audio, unlocking, lastChime = -Infinity;
+  // Motion events alone cannot unlock mobile audio. Prepare silently on a tap.
+  function prepareAudio() {
+    if (reduced.matches || document.hidden || audio?.state === 'running') return;
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      audio ??= new Context();
+      unlocking = audio.resume().catch(() => {});
+    } catch { /* Snow still works without Web Audio. */ }
+  }
+  for (const event of ['touchend', 'pointerup', 'click']) {
+    document.addEventListener(event, prepareAudio, { capture: true, passive: true });
+  }
+  function chime(strength) {
+    if (!audio || audio.state !== 'running') return;
+    const now = audio.currentTime;
+    if (now - lastChime < .54) return;
+    lastChime = now;
+    const root = [783.99, 880, 1046.5][Math.floor(Math.random() * 3)];
+    for (const [ratio, delay, level] of [[1, 0, .018], [1.5, .065, .011], [2, .14, .006]]) {
+      const tone = audio.createOscillator();
+      const envelope = audio.createGain();
+      const start = now + delay;
+      tone.frequency.value = root * ratio;
+      envelope.gain.setValueAtTime(0, start);
+      envelope.gain.linearRampToValueAtTime(level * clamp(strength, .6, 1), start + .018);
+      envelope.gain.exponentialRampToValueAtTime(.00001, start + .39);
+      tone.connect(envelope).connect(audio.destination);
+      tone.start(start);
+      tone.stop(start + .4);
+    }
+  }
   const sparkle = new Path2D('M0 -1 Q.1 -.1 .85 0 Q.1 .1 0 1 Q-.1 .1 -.85 0 Q-.1 -.1 0 -1Z');
   let width, height, frame, last, carry = 0, clock = 0, quiet = 0;
   let tiltX = 0, tiltY = 1, gravityX = 0, gravityY = 1;
@@ -264,6 +298,27 @@
       ctx.fill(sparkle);
       ctx.restore();
     }
+    if (reduced.matches) return;
+    for (const [i, f] of glints.entries()) {
+      if (!f.glowUntil || f.glowUntil <= clock) continue;
+      const progress = (f.glowUntil - clock) / .48;
+      if (progress >= 1) continue;
+      const light = Math.sin(progress * Math.PI) ** 2 * f.brightness;
+      const size = f.r + 5 * light;
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.phase + progress * .65);
+      ctx.scale(size, size);
+      const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 1.65);
+      halo.addColorStop(0, i % 2 ? '#addefe' : '#ffda78');
+      halo.addColorStop(1, i % 2 ? '#addefe00' : '#ffda7800');
+      ctx.globalAlpha = light * .85;
+      ctx.fillStyle = halo;
+      ctx.fillRect(-1.65, -1.65, 3.3, 3.3);
+      ctx.fillStyle = '#fff';
+      ctx.fill(sparkle);
+      ctx.restore();
+    }
   }
 
   function animate(now) {
@@ -296,6 +351,16 @@
 
   function toss(strength, direction = 0) {
     if (paused || reduced.matches) return;
+    // Allow a first tap to finish unlocking audio, but never replay a stale toss.
+    const thrownAt = performance.now();
+    unlocking?.then(() => {
+      if (!paused && !reduced.matches && performance.now() - thrownAt < 120) chime(strength);
+    });
+    for (const f of glints) {
+      if (f.glowUntil > clock) continue;
+      f.glowUntil = clock + .48 + Math.random() * .28;
+      f.brightness = clamp(strength, .65, 1);
+    }
     for (const f of flakes) {
       f.delay = 0;
       const impulse = strength * (.42 + Math.random() * .85);
